@@ -1,0 +1,244 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 2,
+		"random": 2072178024,
+		"pending": 0,
+		"run": {
+			"seconds": 30.999999999999922,
+			"stock": {
+				"embers": 0,
+				"soldiers": 0,
+				"iron": 0,
+				"moonwort": 0,
+				"paper": 0,
+				"blade": 0,
+				"tonic": 0,
+				"map": 0
+			},
+			"gathered": 0,
+			"shed": 0,
+			"peakShed": 0,
+			"shedRate": 0,
+			"trained": 0,
+			"levels": {},
+			"rooms": {},
+			"officers": {},
+			"law": null,
+			"journey": null,
+			"lastRoadId": null,
+			"craft": null,
+			"visitor": null,
+			"fights": 0,
+			"bestCloseness": 0,
+			"suspicion": 0,
+			"rests": {},
+			"uses": {},
+			"unlocks": {
+				"barracks": 0,
+				"end": 0
+			},
+			"sinceRecruit": 0
+		},
+		"legacy": {
+			"seconds": 1839.6000000002812,
+			"resets": 1,
+			"lessons": 18,
+			"levels": {},
+			"families": {
+				"varo": {
+					"generation": 2,
+					"experience": 2.3164100399041527
+				},
+				"bell": {
+					"generation": 2,
+					"experience": 1.5626794389773946
+				},
+				"sanni": {
+					"generation": 1,
+					"experience": 0.7946655113886192
+				}
+			},
+			"terror": "weather",
+			"scenes": {
+				"wedding": 1,
+				"goose": 1,
+				"hill": 1,
+				"question": 1
+			},
+			"announced": {
+				"barracks": 1,
+				"brazier": 1,
+				"roads": 1,
+				"workshop": 1,
+				"habits": 1,
+				"court": 1,
+				"monastery": 1,
+				"appearances": 1,
+				"village": 1,
+				"border": 1,
+				"slip": 1
+			}
+		},
+		"moments": [],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Embers are no use on the floor. The soldiers in the yard look as if they could use one each.",
+				"tone": "calm"
+			},
+			{
+				"id": 2,
+				"text": "Someone has put a brazier beside you, to keep the embers off the rug. Nobody asks where they come from.",
+				"tone": "calm"
+			},
+			{
+				"id": 3,
+				"text": "There are enough soldiers now that some could be lost on the way to a quarry.",
+				"tone": "calm"
+			},
+			{
+				"id": 4,
+				"text": "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+				"tone": "calm"
+			},
+			{
+				"id": 5,
+				"text": "You unlock the old workshop yourself. The key was in your pocket. It has always been in your pocket.",
+				"tone": "calm"
+			},
+			{
+				"id": 6,
+				"text": "The first in sixty years. The Varo made swords for you once. They have come to return one.",
+				"tone": "warning"
+			},
+			{
+				"id": 7,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 8,
+				"text": "Kesh Varo came for you. Wrecked: the gatehouse, the kitchens.",
+				"tone": "grave"
+			},
+			{
+				"id": 9,
+				"text": "Someone else has heard. The monks of the Bell have adopted each other, all ninety of them, so that this can be a matter of family honour.",
+				"tone": "warning"
+			},
+			{
+				"id": 10,
+				"text": "They had one chance, and you were too good. You could stop being so good.",
+				"tone": "calm"
+			},
+			{
+				"id": 11,
+				"text": "The court would like to help. This is the most dangerous thing that has happened all year.",
+				"tone": "calm"
+			},
+			{
+				"id": 12,
+				"text": "The visitor was out of breath. There is a herb for that, and a lake it grows beside.",
+				"tone": "calm"
+			},
+			{
+				"id": 13,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 14,
+				"text": "You send the present. It takes four horses. They have had to build the house around it.",
+				"tone": "calm"
+			},
+			{
+				"id": 15,
+				"text": "Sister Number 41 came for you. Wrecked: the barracks.",
+				"tone": "grave"
+			},
+			{
+				"id": 16,
+				"text": "Word has reached the Sanni, who live a long way off and like it. They don't knock. They send an arrow ahead, with the date on it.",
+				"tone": "warning"
+			},
+			{
+				"id": 17,
+				"text": "A servant asked if you were feeling well. You will have to do something about that.",
+				"tone": "calm"
+			},
+			{
+				"id": 18,
+				"text": "The last one got lost twice on the way up and apologised to a broom cupboard. You will need paper.",
+				"tone": "calm"
+			},
+			{
+				"id": 19,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 20,
+				"text": "The goose stays. It has been given a rank by mistake, and outranks Ruda.",
+				"tone": "calm"
+			},
+			{
+				"id": 21,
+				"text": "Ilo Sanni came for you. Wrecked: the gatehouse, the armoury.",
+				"tone": "grave"
+			},
+			{
+				"id": 22,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 23,
+				"text": "Ruda suggests a march along the border, with drums. Nothing calms people like a threat.",
+				"tone": "calm"
+			},
+			{
+				"id": 24,
+				"text": "Odai Varo came for you. Wrecked: the barracks, the treasury, the armoury.",
+				"tone": "grave"
+			},
+			{
+				"id": 25,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 26,
+				"text": "Brother Number 42 came for you. Wrecked: the barracks, the treasury.",
+				"tone": "grave"
+			},
+			{
+				"id": 27,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 28,
+				"text": "You sat on the hill until it was light. Your knees hurt. They have never done that before.",
+				"tone": "calm"
+			},
+			{
+				"id": 29,
+				"text": "They know something is wrong. You could go on hiding it. You could also not.",
+				"tone": "calm"
+			},
+			{
+				"id": 30,
+				"text": "You hold the door for someone. The corridor falls silent. By evening it is all anyone is talking about.",
+				"tone": "warning"
+			},
+			{
+				"id": 31,
+				"text": "She wrote 'yes'. She pressed so lightly that it hardly left a mark.",
+				"tone": "calm"
+			}
+		],
+		"nextMessageId": 32,
+		"awaySeconds": 0
+	}
+}

@@ -12,9 +12,16 @@
 - A save from an older version still loads. Fields the game no longer knows are dropped, and retired content reads as nothing. A damaged save is refused with its own message.
 - Time away is credited at a quarter of the income for at most two hours, and fills the brazier at most twice over. The two hours are counted over every call since the player last acted. It never raises suspicion or triggers ascension.
 - While a moment waits, only income moves, and only its choices can be taken.
-- An unlock is announced once in a whole game.
+- An unlock with a story appears when its story is told, once in a whole game. After a reset it appears as soon as it is reached.
+- No three minutes hold more than two moments, and at least 75 seconds pass between two, except that the first may come 25 seconds after the opening. A fight and what follows it count as one. The visitor who is due counts too.
+- A story or rumour speaks only of parts already unlocked, and a rumour is dropped once the thing it hints at is on its way.
+- Numbers in stories and answers come from the formulas and go through `engine/format.ts`, the formatter the screen uses.
+- An answer at one of its limits says so, or gives something else instead.
+- Buying an amount is all or nothing. What the view shows for an amount is worked out by carrying out the purchase on a copy of the game, and `performAction` with `buyTimes` does the same.
+- `gains` compares the same measure before and after, on that copy. Percentages run from 0 to 100.
+- Content names the unlock it speaks of in `needs`, and isn't shown before it.
 - Repeat counts must be whole and positive, and stop at 1,000. One advance covers an hour at most.
-- Simulated players reach the first reset in 35-100 minutes and never wait over 4 minutes between choices. The full game, once built, must take them 6-8 hours.
+- Simulated players reach the first reset in 45-85 minutes and never wait over 4 minutes between choices. The full game, once built, must take them 6-8 hours.
 
 ## Decisions
 

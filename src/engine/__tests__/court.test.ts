@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getSuspicionGrowth } from "#/engine/formulas.ts";
+import { getLessonsEarned, getSuspicionGrowth } from "#/engine/formulas.ts";
 import { advanceGame, getGameView, performAction } from "#/engine/game.ts";
-import { getLessonsEarned } from "#/engine/systems/lessons.ts";
 import { buildGame } from "./buildGame.ts";
 
 describe("getSuspicionGrowth", () => {
@@ -63,7 +62,7 @@ describe("performAction", () => {
 	it("takes back shed power for a roar", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({ run: { unlocks: { court: 0, appearances: 0 }, shed: 100, stock: { embers: 60 } } });
+		const game = buildGame({ run: { unlocks: { court: 0, appearances: 0 }, shed: 100, suspicion: 0.5, stock: { embers: 60 } } });
 
 		expect(performAction(game, "appear:roar").run.shed).toBe(40);
 	});
@@ -72,6 +71,14 @@ describe("performAction", () => {
 		expect.hasAssertions();
 
 		const game = buildGame({ run: { unlocks: { court: 0, appearances: 0 }, rests: { "appear:roar": 5 }, stock: { embers: 1000 } } });
+
+		expect(performAction(game, "appear:roar")).toBe(game);
+	});
+
+	it("refuses to calm a court with no suspicion", () => {
+		expect.hasAssertions();
+
+		const game = buildGame({ run: { unlocks: { court: 0, appearances: 0 }, stock: { embers: 1000 } } });
 
 		expect(performAction(game, "appear:roar")).toBe(game);
 	});
@@ -102,9 +109,9 @@ describe("performAction", () => {
 		expect.hasAssertions();
 
 		const families = {
-			varo: { generation: 4, experience: 2 },
-			sanni: { generation: 0, experience: 0 },
-			bell: { generation: 0, experience: 0 },
+			varo: { generation: 4, experience: 2, spared: 0 },
+			sanni: { generation: 0, experience: 0, spared: 0 },
+			bell: { generation: 0, experience: 0, spared: 0 },
 		};
 		const game = buildGame({ legacy: { families }, moments: [{ kind: "reckoning" }] });
 
@@ -136,6 +143,46 @@ describe("performAction", () => {
 		const game = buildGame({ run: { suspicion: 0.5 }, moments: [{ kind: "scene", sceneId: "wedding" }] });
 
 		expect(performAction(game, "scene:wedding:attend")).toMatchObject({ run: { stock: { soldiers: 8 }, suspicion: 0.54 }, moments: [] });
+	});
+});
+
+describe("getGameView", () => {
+	it("says how many lessons each reset answer keeps and what it changes next year", () => {
+		expect.hasAssertions();
+
+		const game = buildGame({ run: { shed: 1e6, unlocks: { suspicion: 0 } }, moments: [{ kind: "reckoning" }] });
+		const [weather, poetry, renovation] = getGameView(game).moment!.choices.map(({ detail }) => detail);
+
+		expect(weather).toContain("You keep 11 lessons. Next year, going by today: suspicion gained a minute: from");
+		expect(poetry).toContain("You keep 17 lessons instead of 11.");
+		expect(renovation).toContain("embers a second from each soldier, once the barracks break: from");
+	});
+
+	it("shows what every lesson does at the start of a year", () => {
+		expect.hasAssertions();
+
+		const { panels } = getGameView(buildGame({ legacy: { resets: 1, lessons: 50 } }));
+		const lessons = panels.find(({ id }) => id === "lessons")!.actions;
+
+		expect(lessons.filter(({ gains, effect }) => !gains && !effect?.includes("soldiers join")).map(({ id }) => id)).toStrictEqual([]);
+	});
+
+	it("says a scene's embers leave for good when the brazier is full", () => {
+		expect.hasAssertions();
+
+		const run = { stock: { embers: 50 }, unlocks: { suspicion: 0 } };
+		const game = buildGame({ run, moments: [{ kind: "scene", sceneId: "mirror" }] });
+
+		expect(getGameView(game).moment!.choices[0]!.detail).toBe("It's only polite. 50 embers leave you for good.");
+		expect(performAction(game, "scene:mirror:greet").run).toMatchObject({ shed: 50, stock: { embers: 50 } });
+	});
+
+	it("says that suspicion can't fall when there is none", () => {
+		expect.hasAssertions();
+
+		const game = buildGame({ run: { unlocks: { suspicion: 0 } }, moments: [{ kind: "scene", sceneId: "goose" }] });
+
+		expect(getGameView(game).moment!.choices[1]!.detail).toContain("Suspicion can't fall any lower.");
 	});
 });
 

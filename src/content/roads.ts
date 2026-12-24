@@ -6,8 +6,9 @@ export type Road = {
 	icon: IconId;
 	title: string;
 	detail: string;
-	effect: string;
 	soldiers: number;
+	// share of a party that finds somewhere better to be
+	lost: number;
 	seconds: number;
 	unlockId: string;
 	returnText: string;
@@ -22,11 +23,11 @@ export const ROADS: Road[] = [
 		icon: "pickaxe",
 		title: "Send a party to the old quarry",
 		detail: "Nobody has dug here since the last war you won by looking at it.",
-		effect: "Iron. The soldiers will not come back",
 		soldiers: 4,
+		lost: 1 / 4,
 		seconds: 40,
 		unlockId: "roads",
-		returnText: "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+		returnText: "The party is back from the quarry with a cart of iron. One stayed behind. He has met a potter.",
 		yields: { resourceId: "iron", least: 5, most: 8 },
 	},
 	{
@@ -34,11 +35,11 @@ export const ROADS: Road[] = [
 		icon: "bell",
 		title: "Send a party to the drowned monastery",
 		detail: "The monks left when the lake arrived. The herb garden stayed and has opinions.",
-		effect: "Moonwort. The soldiers will not come back",
 		soldiers: 6,
+		lost: 1 / 3,
 		seconds: 60,
 		unlockId: "monastery",
-		returnText: "Moonwort, in wet sacks. The soldiers have decided to take up the bells.",
+		returnText: "Moonwort, in wet sacks. The ones who stayed say the bells still ring underwater, and somebody ought to listen.",
 		yields: { resourceId: "moonwort", least: 5, most: 8 },
 	},
 	{
@@ -46,23 +47,23 @@ export const ROADS: Road[] = [
 		icon: "house",
 		title: "Send a party to the paper village",
 		detail: "They will make paper for anyone who can sit quietly and wait for it to dry.",
-		effect: "Paper. The soldiers will not come back",
 		soldiers: 8,
+		lost: 1 / 4,
 		seconds: 80,
 		unlockId: "village",
-		returnText: "Paper, pressed and tied with string. A note says the soldiers are very good at sitting quietly.",
+		returnText: "Paper, pressed and tied with string. A note says two of your soldiers turned out to be very good at sitting quietly.",
 		yields: { resourceId: "paper", least: 4, most: 7 },
 	},
 	{
 		id: "border",
 		icon: "banner",
 		title: "Order a march along the border",
-		detail: "Banners, drums, grim faces. At the last milestone they are allowed to go home.",
-		effect: "The court is reassured, a little less each time",
+		detail: "Banners, drums, grim faces. Nothing is achieved. The court finds it soothing.",
 		soldiers: 10,
+		lost: 1 / 5,
 		seconds: 60,
 		unlockId: "border",
 		returnText: "The march went well. It was seen by three villages and a goat. The court is comforted.",
-		calm: { amount: 0.06, fade: 0.85 },
+		calm: { amount: 0.06, fade: 0.78 },
 	},
 ];

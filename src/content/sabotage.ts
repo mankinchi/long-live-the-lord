@@ -1,24 +1,24 @@
 import type { Effect } from "#/engine/effects.ts";
 import type { IconId } from "#/engine/view.ts";
 
-export type Surrender = {
+export type Sabotage = {
 	id: string;
 	icon: IconId;
 	title: string;
 	detail: string;
-	effect: string;
+	// an unlock that has to come first
+	needs?: string;
 	cost: number;
 	appearsAtShed: number;
 	effects: Effect[];
 };
 
-export const SURRENDERS: Surrender[] = [
+export const SABOTAGE: Sabotage[] = [
 	{
 		id: "slouch",
 		icon: "tiltedCrown",
 		title: "Slouch",
-		detail: "Four hundred years of posture. It goes in one afternoon.",
-		effect: "Sighs work loose twice as much",
+		detail: "Four hundred years of good posture. Your back lets go of it in one afternoon.",
 		cost: 15,
 		appearsAtShed: 0,
 		effects: [{ stat: "sighYield", multiply: 2 }],
@@ -28,7 +28,6 @@ export const SURRENDERS: Surrender[] = [
 		icon: "crossedSticks",
 		title: "Stop correcting their stance",
 		detail: "Their elbows are wrong. All of their elbows are wrong. You say nothing.",
-		effect: "Soldiers wear you out 50% faster",
 		cost: 80,
 		appearsAtShed: 40,
 		effects: [{ stat: "soldierYield", multiply: 1.5 }],
@@ -38,17 +37,16 @@ export const SURRENDERS: Surrender[] = [
 		icon: "twoSlashes",
 		title: "Teach the second form",
 		detail: "It took you eleven winters to learn. They have it by lunch, badly.",
-		effect: "Soldiers wear you out twice as fast",
 		cost: 260,
 		appearsAtShed: 180,
 		effects: [{ stat: "soldierYield", multiply: 2 }],
 	},
 	{
 		id: "directions",
+		needs: "roads",
 		icon: "signpost",
 		title: "Draw them proper directions",
 		detail: "Until now the patrols have been navigating by dread.",
-		effect: "Parties return 30% sooner",
 		cost: 420,
 		appearsAtShed: 400,
 		effects: [{ stat: "roadTime", multiply: 0.7 }],
@@ -58,27 +56,26 @@ export const SURRENDERS: Surrender[] = [
 		icon: "whetstone",
 		title: "Lend out the good whetstone",
 		detail: "It was a gift from someone. You have been trying to remember who since breakfast.",
-		effect: "Soldiers wear you out 50% faster",
 		cost: 900,
 		appearsAtShed: 700,
 		effects: [{ stat: "soldierYield", multiply: 1.5 }],
 	},
 	{
 		id: "workshopDoor",
+		needs: "workshop",
 		icon: "key",
 		title: "Leave the workshop unlocked",
 		detail: "And the lamp lit. And a cushion, on the good stool.",
-		effect: "The workshop finishes 40% sooner",
 		cost: 1500,
 		appearsAtShed: 1200,
 		effects: [{ stat: "craftTime", multiply: 0.6 }],
 	},
 	{
 		id: "lunch",
+		needs: "workshop",
 		icon: "riceBall",
 		title: "Pack them a lunch",
-		detail: "Rice, pickles, one persimmon each. They come back carrying twice as much, out of embarrassment.",
-		effect: "Parties bring back 60% more",
+		detail: "Rice, pickles, one persimmon each. They come back carrying more, out of embarrassment.",
 		cost: 2200,
 		appearsAtShed: 1700,
 		effects: [{ stat: "roadYield", multiply: 1.6 }],
@@ -88,9 +85,8 @@ export const SURRENDERS: Surrender[] = [
 		icon: "threeSlashes",
 		title: "Teach the third form",
 		detail: "This is the one that killed the king of somewhere. You leave that part out.",
-		effect: "Soldiers wear you out twice as fast",
-		cost: 3800,
-		appearsAtShed: 2900,
+		cost: 4_500,
+		appearsAtShed: 3_200,
 		effects: [{ stat: "soldierYield", multiply: 2 }],
 	},
 	{
@@ -98,29 +94,28 @@ export const SURRENDERS: Surrender[] = [
 		icon: "lateSun",
 		title: "Sleep in",
 		detail: "The sun rises without you. You had honestly wondered.",
-		effect: "Everything you give away counts for 30% more",
-		cost: 7500,
-		appearsAtShed: 5500,
+		cost: 10_000,
+		appearsAtShed: 7_000,
 		effects: [{ stat: "shedValue", multiply: 1.3 }],
 	},
 	{
 		id: "cards",
+		needs: "court",
 		icon: "cards",
-		title: "Let Ruda win at cards",
-		detail: "She knows. She has told the whole barracks anyway.",
-		effect: "Soldiers cost 25% less",
-		cost: 12000,
-		appearsAtShed: 9500,
+		title: "Let the captain win at cards",
+		detail: "She knows. She has told the whole barracks anyway, and now everyone wants to join.",
+		cost: 16_000,
+		appearsAtShed: 12_000,
 		effects: [{ stat: "soldierCost", multiply: 0.75 }],
 	},
 	{
 		id: "morningDuel",
+		needs: "barracks",
 		icon: "droppedSword",
 		title: "Lose the morning duel",
 		detail: "To a boy named Pim, who apologised, then was sick.",
-		effect: "Soldiers wear you out twice as fast",
-		cost: 18_000,
-		appearsAtShed: 15_000,
+		cost: 30_000,
+		appearsAtShed: 22_000,
 		effects: [{ stat: "soldierYield", multiply: 2 }],
 	},
 	{
@@ -128,9 +123,8 @@ export const SURRENDERS: Surrender[] = [
 		icon: "stool",
 		title: "Take the small chair",
 		detail: "The throne is bad for your back. It was bad for everybody's back. That was the idea of it.",
-		effect: "Everything you give away counts for 30% more",
-		cost: 30_000,
-		appearsAtShed: 26_000,
+		cost: 60_000,
+		appearsAtShed: 45_000,
 		effects: [{ stat: "shedValue", multiply: 1.3 }],
 	},
 	{
@@ -138,9 +132,8 @@ export const SURRENDERS: Surrender[] = [
 		icon: "fourSlashes",
 		title: "Forget the fourth form",
 		detail: "You get halfway through and stop. Your hands were so sure. Then they weren't.",
-		effect: "Soldiers wear you out twice as fast",
-		cost: 45_000,
-		appearsAtShed: 45_000,
+		cost: 130_000,
+		appearsAtShed: 100_000,
 		effects: [{ stat: "soldierYield", multiply: 2 }],
 	},
 	{
@@ -148,19 +141,18 @@ export const SURRENDERS: Surrender[] = [
 		icon: "drum",
 		title: "Give away the war drums",
 		detail: "A village has asked for them, for weddings. You ask to be told how it goes.",
-		effect: "Soldiers wear you out twice as fast",
-		cost: 80_000,
-		appearsAtShed: 90_000,
+		cost: 280_000,
+		appearsAtShed: 220_000,
 		effects: [{ stat: "soldierYield", multiply: 2 }],
 	},
 	{
 		id: "firstName",
+		needs: "court",
 		icon: "namePlaque",
 		title: "Ask what your name was",
 		detail: "Nobody has it. Omu offers to look in the attic.",
-		effect: "Everything you give away counts for 50% more",
-		cost: 160_000,
-		appearsAtShed: 200_000,
+		cost: 600_000,
+		appearsAtShed: 500_000,
 		effects: [{ stat: "shedValue", multiply: 1.5 }],
 	},
 ];
@@ -170,7 +162,6 @@ export const BRAZIER = {
 	icon: "brazier" as const,
 	title: "Build a wider brazier",
 	detail: "Embers that don't fit drift home to you in the night, like cats.",
-	effect: "Holds 80% more embers",
 	baseSize: 50,
 	costShare: 0.6,
 	effects: [{ stat: "brazierSize", multiply: 1.8 }] satisfies Effect[],

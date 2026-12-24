@@ -1,40 +1,50 @@
+import { WEN_TAL_KEEPS } from "#/content/court.ts";
 import { type Road, ROADS } from "#/content/roads.ts";
 import type { Panel } from "#/engine/action.ts";
 import {
 	addMessage,
 	addSuspicion,
 	addToCount,
-	getBrazierSize,
-	getMultiplier,
+	getRoadSeconds,
+	getRoadYield,
 	getSoldierCost,
 	hasUnlocked,
-	isForbidden,
-	shedPower,
+	isRecruiting,
 } from "#/engine/formulas.ts";
-import { drawWhole } from "#/engine/random.ts";
+import { EMBERS_A_SECOND } from "#/engine/measures.ts";
+import { drawRandom, drawWhole } from "#/engine/random.ts";
 import type { Game } from "#/engine/state.ts";
+import { formatDuration } from "#/engine/format.ts";
+import { describeSuspicion } from "#/engine/text.ts";
 
-const RUDA_SECONDS_PER_RECRUIT = 1;
-const RUDA_BRAZIER_SHARE = 0.99;
-const WEN_TAL_KEEPS = 25;
 const FULL_YARD = 40;
 
 const canSend = ({ run }: Game, { soldiers }: Road) => run.journey === null && run.stock.soldiers >= soldiers;
 
-const sendParty = (game: Game, { id, seconds }: Road) => {
-	const duration = seconds * getMultiplier(game, "roadTime");
-	game.run.journey = { roadId: id, remaining: duration, duration };
-	game.run.lastRoadId = id;
+const sendParty = (game: Game, road: Road) => {
+	const duration = getRoadSeconds(game, road);
+	game.run.journey = { roadId: road.id, remaining: duration, duration };
+	game.run.lastRoadId = road.id;
 };
 
-const receiveParty = (game: Game, { id, yields, calm, returnText }: Road) => {
-	if (yields) {
-		game.run.stock[yields.resourceId] += Math.round(drawWhole(game, yields.least, yields.most) * getMultiplier(game, "roadYield"));
-	}
-	if (calm) addSuspicion(game, -calm.amount * calm.fade ** (game.run.uses[`road:${id}`] ?? 0));
-	addToCount(game.run.uses, `road:${id}`);
+// averages out at the road's share, and somebody always comes back
+export const drawLosses = (game: Game, { soldiers, lost }: Pick<Road, "soldiers" | "lost">) => {
+	const expected = soldiers * lost;
+	const losses = Math.floor(expected) + (drawRandom(game) < expected % 1 ? 1 : 0);
+	return Math.min(soldiers - 1, losses);
+};
+
+const getCalm = ({ run }: Game, { id, calm }: Road) => (calm ? calm.amount * calm.fade ** (run.uses[`road:${id}`] ?? 0) : 0);
+
+const receiveParty = (game: Game, road: Road) => {
+	const { id, yields, calm, returnText } = road;
+	const { stock, uses } = game.run;
+	if (yields) stock[yields.resourceId] += getRoadYield(game, drawWhole(game, yields.least, yields.most));
+	if (calm) addSuspicion(game, -getCalm(game, road));
+	stock.soldiers = Math.max(0, stock.soldiers - drawLosses(game, road));
+	addToCount(uses, `road:${id}`);
 	game.run.journey = null;
-	if (game.run.uses[`road:${id}`] === 1 || calm) addMessage(game, returnText);
+	if (uses[`road:${id}`] === 1) addMessage(game, returnText);
 };
 
 export const advanceRoads = (game: Game, seconds: number) => {
@@ -46,10 +56,8 @@ export const advanceRoads = (game: Game, seconds: number) => {
 	}
 
 	const lastRoad = ROADS.find(({ id }) => id === run.lastRoadId);
-	if (run.officers.wenTal === "present" && lastRoad && canSend(game, lastRoad) && run.stock.soldiers >= lastRoad.soldiers + WEN_TAL_KEEPS) {
-		run.stock.soldiers -= lastRoad.soldiers;
+	if (run.officers.wenTal === "present" && lastRoad && canSend(game, lastRoad) && run.stock.soldiers - lastRoad.soldiers >= WEN_TAL_KEEPS)
 		sendParty(game, lastRoad);
-	}
 };
 
 const trainSoldier = ({ run }: Game) => {
@@ -57,19 +65,11 @@ const trainSoldier = ({ run }: Game) => {
 	run.trained += 1;
 };
 
-export const advanceRecruiting = (game: Game, seconds: number) => {
-	const { run } = game;
-	if (run.officers.ruda !== "present" || isForbidden(game, "recruiting")) return;
-
-	run.sinceRecruit += seconds;
-	if (run.sinceRecruit < RUDA_SECONDS_PER_RECRUIT) return;
-
-	run.sinceRecruit = 0;
+export const advanceRecruiting = (game: Game) => {
 	const cost = getSoldierCost(game);
-	if (run.stock.embers < cost || run.stock.embers < getBrazierSize(game) * RUDA_BRAZIER_SHARE) return;
+	if (!isRecruiting(game) || game.run.purse < cost) return;
 
-	run.stock.embers -= cost;
-	shedPower(game, cost);
+	game.run.purse -= cost;
 	trainSoldier(game);
 };
 
@@ -80,7 +80,7 @@ export const getBarracksPanel = (game: Game): Panel | undefined => {
 	return {
 		id: "barracks",
 		title: "The Barracks",
-		intro: "They drill against you every morning. Each one takes a little of you home on their boots.",
+		intro: "Every morning they drill against you. Every soldier knocks embers loose, all day, whether you sigh or not.",
 		place: "barracks",
 		activity: soldiers > 0 ? { kind: "drill", intensity: Math.min(1, soldiers / FULL_YARD) } : undefined,
 		actions: [
@@ -89,24 +89,50 @@ export const getBarracksPanel = (game: Game): Panel | undefined => {
 				icon: "soldier",
 				title: "Train a soldier",
 				detail: "Show them where to stand. Try not to win.",
-				effect: "Wears embers out of you, all day long",
 				owned: soldiers,
-				canRepeat: true,
-				costs: [{ resourceId: "embers", amount: getSoldierCost(game) }],
+				getNextCost: (draft) => ({ resourceId: "embers", amount: getSoldierCost(draft) }),
+				measures: [EMBERS_A_SECOND],
 				perform: trainSoldier,
 			},
 		],
 	};
 };
 
+const describeRoad = (game: Game, road: Road) => {
+	const { soldiers, lost, yields, calm } = road;
+	const found =
+		yields &&
+		`${getRoadYield(game, yields.least)} to ${getRoadYield(game, yields.most)} ${{ iron: "iron", moonwort: "moonwort", paper: "paper" }[yields.resourceId as "iron"]}`;
+	return [
+		`Takes ${soldiers} soldiers for ${formatDuration(getRoadSeconds(game, road))}${found ? `, and brings back ${found}` : ""}.`,
+		calm &&
+			(game.run.suspicion > 0
+				? `${describeSuspicion(game, -getCalm(game, road))} That happens when they return, and works less well each time.`
+				: "There is no suspicion for it to calm."),
+		`About 1 in ${Math.round(1 / lost)} won't come home.`,
+	]
+		.filter(Boolean)
+		.join(" ");
+};
+
 export const getRoadsPanel = (game: Game): Panel | undefined => {
 	if (!hasUnlocked(game, "roads")) return undefined;
 
-	const { journey } = game.run;
+	const { journey, lastRoadId, stock } = game.run;
+	const isLedgerKept = game.run.officers.wenTal === "present";
+	const getBlockedReason = ({ id, soldiers }: Road) => {
+		if (stock.soldiers < soldiers) return `Needs ${soldiers} soldiers. You have ${stock.soldiers}`;
+		if (!journey || journey.roadId === id) return undefined;
+		if (!isLedgerKept) return "One party at a time";
+		return lastRoadId === id ? "Next in Wen Tal's ledger" : undefined;
+	};
+	const describeNext = ({ id }: Road) =>
+		isLedgerKept && journey && journey.roadId !== id ? " Wen Tal will send the next party, and every one after it, down this road." : "";
+
 	return {
 		id: "roads",
 		title: "The Roads",
-		intro: "They go out in step. They come back as letters.",
+		intro: "They go out in step. Most of them come back. The others write.",
 		place: "border",
 		activity: journey ? { kind: "march", intensity: 1 } : undefined,
 		actions: ROADS.filter(({ unlockId }) => hasUnlocked(game, unlockId)).map((road) => ({
@@ -114,11 +140,13 @@ export const getRoadsPanel = (game: Game): Panel | undefined => {
 			icon: road.icon,
 			title: road.title,
 			detail: road.detail,
-			effect: road.effect,
-			costs: [{ resourceId: "soldiers", amount: road.soldiers }],
+			effect: `${describeRoad(game, road)}${describeNext(road)}`,
 			progress: journey?.roadId === road.id ? 1 - journey.remaining / journey.duration : undefined,
-			blockedReason: journey && journey.roadId !== road.id ? "Another party is on the road" : undefined,
-			perform: (draft) => sendParty(draft, road),
+			blockedReason: getBlockedReason(road),
+			perform: (draft) => {
+				if (draft.run.journey) draft.run.lastRoadId = road.id;
+				else sendParty(draft, road);
+			},
 		})),
 	};
 };

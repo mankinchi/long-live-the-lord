@@ -6,12 +6,11 @@ export type SceneChoice = {
 	icon: IconId;
 	title: string;
 	detail: string;
-	// shares are of the brazier's size; suspicion runs from 0 to 1
+	// both shares are of the brazier's size: embers lost for good, and embers for the brazier
 	giveShare?: number;
 	embersShare?: number;
 	soldiers?: number;
 	suspicion?: number;
-	lessons?: number;
 	message: string;
 };
 
@@ -21,7 +20,7 @@ export type Scene = { id: string; isReached: (game: Game) => boolean; title: str
 export const SCENES: Scene[] = [
 	{
 		id: "goose",
-		isReached: ({ run }) => run.fights >= 2 && (run.visitor?.remaining ?? 0) < 200,
+		isReached: ({ run }) => run.fights >= 2,
 		title: "A goose",
 		text: "A goose has walked into the great hall and sat down in front of the throne. The guards are waiting for you to do something to it. It's looking at you the way nobody has looked at you since the old king's mother.",
 		choices: [
@@ -29,10 +28,10 @@ export const SCENES: Scene[] = [
 				id: "stay",
 				icon: "goose",
 				title: "Let it stay",
-				detail: "Word will get about. You feel lighter.",
+				detail: "You feel lighter. Word will get about.",
 				giveShare: 0.6,
 				suspicion: 0.03,
-				message: "The goose stays. It has been given a rank by mistake, and outranks Ruda.",
+				message: "The goose stays. It has been given a rank by mistake, and nobody dares correct it.",
 			},
 			{
 				id: "shout",
@@ -71,7 +70,7 @@ export const SCENES: Scene[] = [
 	},
 	{
 		id: "hill",
-		isReached: ({ run }) => run.fights >= 5 && (run.visitor?.remaining ?? 0) < 200,
+		isReached: ({ run }) => run.fights >= 5,
 		title: "The hill, at night",
 		text: "You can't sleep, which is usual, so you walk up to the stones. There are more than you'd have said. Someone has been leaving a persimmon at each one. You had thought nobody else came up here.",
 		choices: [
@@ -88,17 +87,18 @@ export const SCENES: Scene[] = [
 				id: "guard",
 				icon: "persimmon",
 				title: "Find out who has been here",
-				detail: "It was Omu. It has always been Omu.",
+				detail: "They ought to be told somebody saw.",
 				suspicion: -0.06,
-				message: "It was Omu. He says that somebody ought to. You agree. Neither of you says anything else, all the way down.",
+				message:
+					"It was Omu, your steward. He says that somebody ought to. You agree. Neither of you says anything else, all the way down.",
 			},
 		],
 	},
 	{
 		id: "question",
-		isReached: ({ run }) => run.suspicion >= 0.62,
+		isReached: ({ run }) => run.unlocks.court !== undefined && run.suspicion >= 0.62,
 		title: "Ishe has a question",
-		text: "'For the record,' says Ishe, pen ready. 'Is my lord happy?' The room is very still. It is not the sort of thing anyone asks. She has asked it in the voice she uses for harvest figures.",
+		text: "'For the record,' says Ishe, who keeps the chronicle, pen ready. 'Is my lord happy?' The room is very still. It is not the sort of thing anyone asks. She has asked it in the voice she uses for harvest figures.",
 		choices: [
 			{
 				id: "yes",
@@ -112,9 +112,9 @@ export const SCENES: Scene[] = [
 				id: "silence",
 				icon: "inkBlot",
 				title: "Say nothing for a while",
-				detail: "You learn something. So does she.",
+				detail: "Something in you lets go. She sees it.",
 				suspicion: 0.06,
-				lessons: 2,
+				giveShare: 1,
 				message: "You said nothing. She waited, then blotted the empty line with great care, and turned the page.",
 			},
 		],
@@ -178,10 +178,10 @@ export const SCENES: Scene[] = [
 				id: "again",
 				icon: "steps",
 				title: "And again",
-				detail: "Wen Tal counts. He gets a different number.",
+				detail: "Your legs shake. It's marvellous.",
 				giveShare: 2,
 				suspicion: 0.04,
-				message: "Four times. By the last one your legs shook. You haven't been so pleased with anything since the wall.",
+				message: "Four times. By the last one your legs shook. You haven't been so pleased with anything in years.",
 			},
 			{
 				id: "rest",

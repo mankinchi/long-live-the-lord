@@ -150,21 +150,20 @@ const drawAudience = ({ context, stage, intensity, time, flicker }: Performance)
 	const { seat, size } = stage;
 	if (seat) drawLord(context, { at: seat, height: size * 1.32, pose: "bored", time, seed: 500 + flicker });
 
-	const perSide = 2 + Math.round(intensity * 2);
+	const perSide = 2 + Math.round(intensity);
 	const middle = lerpPoint(stage.from, stage.to, 0.5);
 	for (let index = perSide - 1; index >= 0; index--) {
-		// courtiers line the aisle, nearest first
-		const nearness = 1 - index * 0.21;
-		const y = middle[1] - (1 - nearness) * size * 0.95;
+		// courtiers line the aisle, nearest first, far enough apart to bow without touching
+		const nearness = 1 - index * 0.2;
 		for (const side of [-1, 1]) {
 			const bow = Math.max(0, getSwing(time - index * 0.35 - (side + 1) * 0.1, 6.5)) ** 0.6;
 			drawFigure(context, {
-				foot: [middle[0] + side * size * 1.55 * nearness, y],
-				height: size * nearness * 0.95,
+				foot: [middle[0] + side * size * (1.95 - index * 0.5), middle[1] - index * size * 0.24],
+				height: size * nearness * 0.8,
 				seed: 510 + index * 7 + side + flicker,
 				facing: -side,
 				hat: "knot",
-				kneel: 0.5 + bow * 0.5,
+				kneel: 0.42 + bow * 0.34,
 				tone: 0.65 + nearness * 0.35,
 			});
 		}

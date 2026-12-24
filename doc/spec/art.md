@@ -8,6 +8,10 @@
 - Scenes are painted by our own WebGL2 shaders and canvas brushwork, once at load. Only small parts move after that.
 - The UI uses the same ink style: brushed frames, lines, meters and lettering on paper, drawn with the same brush code as the scenes.
 - Choosing a panel moves the view to that panel's part of the castle. Choosing it again returns to the whole castle.
+- Moving takes under a second. What is there fades out as the view starts to move, and the next scene is finished when it stops.
+- News appears at the top of the scene. The bottom is left to the painting.
+- Hovering never puts ink behind words.
+- Digits are never mistaken for one another.
 - The hall, barracks and workshop have a painting of their own, which bleeds in once the view is close.
 - Every action, choice in a moment and resource has an ink icon.
 - Small ink figures act out what the chosen part of the castle is doing. The whole castle shows none. They are redrawn about 12 times a second, like hand-drawn animation.

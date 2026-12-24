@@ -21,3 +21,7 @@ spoiler: true
 ## Handover
 
 Content, engine and icons are written by one subagent so that nothing spoils the main chat. Its report, reviews and commits stay neutral. Never open a screenshot of the real game in the main session; use a stand-in game with placeholder text and icons.
+
+Known gap in the opening: players end up with more items than visitors can take; give the materials another use.
+
+The image PC session ("AI-generated photos tasks") can open an artifact in Chrome and report timings. Give it a separate test artifact with placeholder content, never Tri's game link, which holds a real save.

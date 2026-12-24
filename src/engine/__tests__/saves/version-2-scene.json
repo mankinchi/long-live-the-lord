@@ -1,0 +1,185 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 2,
+		"random": 1639742245,
+		"pending": 0,
+		"run": {
+			"seconds": 490.5999999999807,
+			"stock": {
+				"embers": 17.37499999999896,
+				"soldiers": 21,
+				"iron": 3,
+				"moonwort": 0,
+				"paper": 0,
+				"blade": 4,
+				"tonic": 0,
+				"map": 0
+			},
+			"gathered": 4806.3750000000355,
+			"shed": 5108.478284737502,
+			"peakShed": 5108.478284737502,
+			"shedRate": 34.96366776064349,
+			"trained": 61,
+			"levels": {
+				"slouch": 1,
+				"brazier": 3,
+				"stance": 1
+			},
+			"rooms": {
+				"gatehouse": 1,
+				"kitchens": 1
+			},
+			"officers": {},
+			"law": null,
+			"journey": {
+				"roadId": "quarry",
+				"remaining": 17.39999999999994,
+				"duration": 40
+			},
+			"lastRoadId": "quarry",
+			"craft": {
+				"giftId": "blade",
+				"remaining": 7.400000000000049,
+				"duration": 22
+			},
+			"visitor": {
+				"familyId": "bell",
+				"generation": 0,
+				"gifts": ["blade"],
+				"remaining": 303.40000000000003,
+				"duration": 303.6
+			},
+			"fights": 1,
+			"bestCloseness": 0.34798069754444577,
+			"suspicion": 0.06801540023863474,
+			"rests": {},
+			"uses": {
+				"road:quarry": 9,
+				"make:blade": 8
+			},
+			"unlocks": {
+				"surrenders": 3.0000000000000004,
+				"barracks": 12.999999999999986,
+				"brazier": 30.999999999999922,
+				"roads": 104.00000000000094,
+				"material:iron": 148.00000000000014,
+				"workshop": 148.00000000000014,
+				"stair": 250.19999999999433,
+				"suspicion": 490.3999999999807,
+				"habits": 490.3999999999807,
+				"court": 490.3999999999807,
+				"monastery": 490.3999999999807
+			},
+			"sinceRecruit": 0
+		},
+		"legacy": {
+			"seconds": 490.5999999999807,
+			"resets": 0,
+			"lessons": 0,
+			"levels": {},
+			"families": {
+				"varo": {
+					"generation": 1,
+					"experience": 1.0439420926333374
+				},
+				"bell": {
+					"generation": 0,
+					"experience": 0
+				},
+				"sanni": {
+					"generation": 0,
+					"experience": 0
+				}
+			},
+			"terror": null,
+			"scenes": {
+				"wedding": 1
+			},
+			"announced": {
+				"barracks": 1,
+				"brazier": 1,
+				"roads": 1,
+				"workshop": 1,
+				"habits": 1,
+				"court": 1,
+				"monastery": 1
+			}
+		},
+		"moments": [
+			{
+				"kind": "scene",
+				"sceneId": "wedding"
+			}
+		],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Embers are no use on the floor. The soldiers in the yard look as if they could use one each.",
+				"tone": "calm"
+			},
+			{
+				"id": 2,
+				"text": "Someone has put a brazier beside you, to keep the embers off the rug. Nobody asks where they come from.",
+				"tone": "calm"
+			},
+			{
+				"id": 3,
+				"text": "There are enough soldiers now that some could be lost on the way to a quarry.",
+				"tone": "calm"
+			},
+			{
+				"id": 4,
+				"text": "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+				"tone": "calm"
+			},
+			{
+				"id": 5,
+				"text": "You unlock the old workshop yourself. The key was in your pocket. It has always been in your pocket.",
+				"tone": "calm"
+			},
+			{
+				"id": 6,
+				"text": "The first in sixty years. The Varo made swords for you once. They have come to return one.",
+				"tone": "warning"
+			},
+			{
+				"id": 7,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 8,
+				"text": "Kesh Varo came for you. Wrecked: the gatehouse, the kitchens.",
+				"tone": "grave"
+			},
+			{
+				"id": 9,
+				"text": "Someone else has heard. The monks of the Bell have adopted each other, all ninety of them, so that this can be a matter of family honour.",
+				"tone": "warning"
+			},
+			{
+				"id": 10,
+				"text": "They had one chance, and you were too good. You could stop being so good.",
+				"tone": "calm"
+			},
+			{
+				"id": 11,
+				"text": "The court would like to help. This is the most dangerous thing that has happened all year.",
+				"tone": "calm"
+			},
+			{
+				"id": 12,
+				"text": "The visitor was out of breath. There is a herb for that, and a lake it grows beside.",
+				"tone": "calm"
+			},
+			{
+				"id": 13,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			}
+		],
+		"nextMessageId": 14,
+		"awaySeconds": 0
+	}
+}

@@ -2,19 +2,22 @@
 
 ## What it does
 
-- Decide: what to give power to next: more hands, bigger fire, or a flaw a particular family can use.
-- Interesting because giving is the only thing that weakens him, so hoarding is a mistake with a number on it.
+- Decide: what to give embers to next: more hands, a bigger fire, or a flaw a particular family can use.
+- Interesting because a full brazier stops his fall, so hoarding is a mistake the screen names.
 - Arrives at 0:00. Feeds soldiers, visitors and suspicion.
 
 ## Rules
 
-- Power is `1e24 / (1 + shed)`. Weakness is `log10(1 + shed) / 24`. Run 1 ends near weakness 0.25.
-- Embers are slivers of power worked loose. They count as shed only when spent on someone or something else.
-- The brazier caps embers. Overflow drifts home and is lost.
+- An ember is a splinter of his power, worked loose. It makes whoever holds it stronger and leaves him weaker. That is why he lets them go, and why the ending turns on who holds the last ones.
+- Power falls at once with every ember that comes loose and fits the brazier. Spending embers doesn't change it.
+- Power is `1e24 / (1 + shed)`, where shed counts those embers. Each takes a little less than the last: the first takes half. Weakness is `log10(1 + shed) / 24`. Run 1 ends near 0.27.
+- An ember that doesn't fit the brazier drifts home, and his power stays where it is, unless Ruda puts it aside for a soldier. Nothing else grows back except what a roar takes back.
+- What an ember or a second takes is the real difference in power, never the slope at that point, which would exceed all he has at the start.
+- The screen says this in the Throne's intro and lists each source: soldiers, Omu, and embers drifting home.
 - Sighing works one ember loose. The great hall echoes it, the steward schedules it.
-- Small surrenders are single purchases that multiply a rate. A surrender appears when enough has been shed, and stays on offer if shed later falls.
-- Neglected habits come in three: the sword arm, the thick hide, the sharp eye. Each level weakens the lord against the families who test it, and costs 2.4 times the last.
-- Embers spent on appearances go back into him: they lower shed instead of raising it.
+- Sabotage is a single purchase that changes one rate. A piece appears when enough has been shed, stays on offer if shed later falls, and waits for the part of the castle it speaks of.
+- Bad habits are the second kind of sabotage: the sword arm, the thick hide, the sharp eye. Each level lowers his guard against the families who test it, and costs 2.4 times the last.
+- Embers spent on a roar go back into him: they lower shed.
 
 ## Later
 
@@ -23,5 +26,7 @@
 
 ## Decisions
 
+- **Power falls when an ember comes loose, not when it is spent (2026-12-24).** Tri couldn't tell what lowered the power, what lowered it over time, or why the rate shrank. Considered: explaining the old rule; dropped because it needed the smoothed rate of spending explained too.
+- **It is called sabotage (2026-12-24).** Tri didn't know what a small surrender was.
 - **Shed counts up, power is derived.** Subtracting an absolute amount from 1e24 would leave the number still for an hour and then drop it in a minute.
 - **State uses plain numbers.** Nothing in the design passes 1e300; only the view uses large-number objects.

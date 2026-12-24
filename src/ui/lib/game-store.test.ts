@@ -7,7 +7,7 @@ vi.mock("#/engine/game.ts", () => ({
 	advanceGame: (game: string, seconds: number) => `${game}, played ${seconds}`,
 	creditTimeAway: (game: string, seconds: number) => `${game}, away ${seconds}`,
 	performAction: (game: string, actionId: string, times: number) => `${game}, ${actionId} x${times}`,
-	getGameView: (game: string) => ({ game, isOver: game.includes("ending") }),
+	getGameView: (game: string, buyAmount: number) => ({ game, buyAmount, isOver: game.includes("ending") }),
 	serializeGame: (game: string) => game,
 	restoreGame: (game: string) => {
 		if (game.startsWith("damaged")) throw new Error("The game inside is damaged.");
@@ -108,6 +108,21 @@ describe("tick", () => {
 		store.tick();
 
 		expect(store.getSnapshot().view).toMatchObject({ game: "new 1, ending x1" });
+	});
+});
+
+describe("setBuyAmount", () => {
+	it("keeps the amount through an action, a tick, a loaded code and starting over", () => {
+		expect.hasAssertions();
+		const store = createGameStore({ storage, getTime, getSeed });
+		store.setBuyAmount(10);
+		store.act("action-1");
+		now += 200;
+		store.tick();
+		store.importCode(store.exportCode());
+		store.startOver();
+
+		expect(store.getSnapshot()).toMatchObject({ buyAmount: 10, view: { buyAmount: 10 } });
 	});
 });
 

@@ -10,12 +10,12 @@
 
 ## Rules
 
-- Omu, steward: sighs on your behalf. Ruda, captain: trains soldiers when the brazier is full, so savings for a price near its size are safe. Wen Tal, quartermaster: sends the last road out again while 25 soldiers would stay home. Ishe, chronicler: says which flaw and gift the visitor wants, and writes more down (more lessons).
+- Omu, steward: sighs on your behalf. Ruda, captain: puts aside the embers that would drift home and trains soldiers with them. She never touches the brazier. Wen Tal, quartermaster: sends the last road out again, down whichever road was chosen last, while 20 soldiers stay in the yard. Ishe, chronicler: her honest account of each fight gets out, so families learn twice as much.
 - An appointed officer can be sent on leave and called back for nothing. On leave they neither help nor notice.
-- Suspicion rises with weakness, with each officer present, with each gift and each kind fight. It falls after a fight fought as expected, a border march and appearances.
-- Appearances work less each time and need time between them.
+- Suspicion rises with weakness, with each officer present, with each gift and each gentle answer to a fight. It falls after a fight fought as expected, a border march and appearances.
+- Appearances, border marches and quick ends to a fight work less each time, so no run can be held open for ever. Appearances need time between them.
 - Laws cost paper. One stands at a time. Repealing is free, the paper is not returned.
-  Idle Days (soldiers yield more; roads slower), Open Gates (visitors sooner; suspicion faster), Silence (suspicion slower; no sighing, his included), Gleaning (roads bring more; soldiers dearer).
+  Idle Days (soldiers yield more; roads slower), Open Gates (visitors sooner, and two of each gift; suspicion faster), Silence (suspicion slower; no sighing, his included), Gleaning (roads bring more; soldiers dearer).
 - From suspicion 0.5 the lord can let something slip on purpose, to end the run early.
 - Seven short scenes play once each in a whole game. Every answer trades suspicion for something. They carry the story between fights.
 - At suspicion 1 the court begs him to be himself again, and he must be terrible for a year. The run resets.

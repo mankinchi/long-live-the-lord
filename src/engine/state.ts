@@ -2,7 +2,7 @@ import { type FamilyId, FAMILIES } from "#/content/families.ts";
 import type { ResourceId } from "#/content/resources.ts";
 import { RESOURCE_IDS } from "#/content/resources.ts";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const TICK_SECONDS = 0.2;
 
 export type Visitor = { familyId: FamilyId; generation: number; gifts: string[]; remaining: number; duration: number };
@@ -11,6 +11,7 @@ export type Moment =
 	| { kind: "opening" | "arrival" | "reckoning" }
 	| { kind: "aftermath"; title: string; text: string }
 	| { kind: "scene"; sceneId: string }
+	| { kind: "unlock"; unlockId: string }
 	| { kind: "yearLater"; text: string };
 
 export type Message = { id: number; text: string; tone: "calm" | "warning" | "grave" };
@@ -20,13 +21,12 @@ export type Run = {
 	stock: Record<ResourceId, number>;
 	// every ember worked loose this run, spent or not
 	gathered: number;
+	// embers that have left him, spent or not; appearances take some back
 	shed: number;
-	// the most shed at once this run; appearances take some back
+	// the most shed at once this run
 	peakShed: number;
-	// shed per second, smoothed over about 20 seconds
-	shedRate: number;
 	trained: number;
-	// surrenders, brazier and habits, by id
+	// sabotage, brazier and habits, by id
 	levels: Record<string, number>;
 	rooms: Record<string, number>;
 	officers: Record<string, "present" | "away">;
@@ -44,19 +44,23 @@ export type Run = {
 	uses: Record<string, number>;
 	// second of the run each part appeared, by unlock id
 	unlocks: Record<string, number>;
-	sinceRecruit: number;
+	// embers Ruda has put aside for the next soldier
+	purse: number;
 };
+
+// spared counts the times the family's current visitor has been sent home alive
+export type FamilyRecord = { generation: number; experience: number; spared: number };
 
 export type Legacy = {
 	seconds: number;
 	resets: number;
 	lessons: number;
 	levels: Record<string, number>;
-	families: Record<FamilyId, { generation: number; experience: number }>;
+	families: Record<FamilyId, FamilyRecord>;
 	terror: string | null;
 	// scenes already played, by id
 	scenes: Record<string, number>;
-	// unlocks whose message has been shown, by id
+	// unlocks whose story has been told, by id
 	announced: Record<string, number>;
 };
 
@@ -70,6 +74,8 @@ export type Game = {
 	moments: Moment[];
 	messages: Message[];
 	nextMessageId: number;
+	// when the latest moments opened, in legacy seconds
+	momentTimes: number[];
 	// time already credited since the player last did something
 	awaySeconds: number;
 };
@@ -80,7 +86,6 @@ export const createRun = (): Run => ({
 	gathered: 0,
 	shed: 0,
 	peakShed: 0,
-	shedRate: 0,
 	trained: 0,
 	levels: {},
 	rooms: {},
@@ -96,7 +101,7 @@ export const createRun = (): Run => ({
 	rests: {},
 	uses: {},
 	unlocks: {},
-	sinceRecruit: 0,
+	purse: 0,
 });
 
 export const createLegacy = (): Legacy => ({
@@ -104,7 +109,7 @@ export const createLegacy = (): Legacy => ({
 	resets: 0,
 	lessons: 0,
 	levels: {},
-	families: Object.fromEntries(FAMILIES.map(({ id }) => [id, { generation: 0, experience: 0 }])) as Legacy["families"],
+	families: Object.fromEntries(FAMILIES.map(({ id }) => [id, { generation: 0, experience: 0, spared: 0 }])) as Legacy["families"],
 	terror: null,
 	scenes: {},
 	announced: {},

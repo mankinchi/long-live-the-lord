@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getEmberIncome, getSoldierCost, getWeakness } from "#/engine/formulas.ts";
-import { advanceGame, getGameView, performAction } from "#/engine/game.ts";
+import { getEmberIncome, getPowerLost, getSoldierCost, getWeakness } from "#/engine/formulas.ts";
+import { advanceGame, performAction } from "#/engine/game.ts";
 import { buildGame } from "./buildGame.ts";
 
 describe("getEmberIncome", () => {
@@ -75,50 +75,6 @@ describe("performAction", () => {
 		expect(performAction(game, "train")).toBe(game);
 	});
 
-	it("leaves the game it was given unchanged", () => {
-		expect.hasAssertions();
-
-		const game = buildGame();
-		performAction(game, "sigh");
-
-		expect(game.run.stock.embers).toBe(0);
-	});
-
-	it("repeats a repeatable action only while it is affordable", () => {
-		expect.hasAssertions();
-
-		expect(performAction(buildGame({ run: { unlocks: { barracks: 0 }, stock: { embers: 25 } } }), "train", 100).run.stock).toMatchObject({
-			embers: 3,
-			soldiers: 2,
-		});
-	});
-
-	it("adds no embers beyond the size of the brazier", () => {
-		expect.hasAssertions();
-
-		expect(performAction(buildGame({ run: { stock: { embers: 49 } } }), "sigh", 5).run.stock.embers).toBe(50);
-	});
-
-	it("counts embers as shed when they are spent on a soldier", () => {
-		expect.hasAssertions();
-
-		expect(performAction(buildGame({ run: { unlocks: { barracks: 0 }, stock: { embers: 10 } } }), "train").run.shed).toBe(10);
-	});
-
-	it("counts no embers as shed when they are worked loose", () => {
-		expect.hasAssertions();
-
-		expect(performAction(buildGame(), "sigh").run.shed).toBe(0);
-	});
-
-	it("takes a surrender only once", () => {
-		expect.hasAssertions();
-
-		const game = performAction(buildGame({ run: { unlocks: { surrenders: 0 }, stock: { embers: 50 } } }), "surrender:slouch", 2);
-
-		expect(game.run).toMatchObject({ levels: { slouch: 1 }, stock: { embers: 35 } });
-	});
-
 	it("returns the same game for a number of times that isn't a positive whole number", () => {
 		expect.hasAssertions();
 
@@ -127,6 +83,15 @@ describe("performAction", () => {
 		expect(performAction(game, "sigh", 1.5)).toBe(game);
 		expect(performAction(game, "sigh", 0)).toBe(game);
 		expect(performAction(game, "sigh", Number.POSITIVE_INFINITY)).toBe(game);
+	});
+
+	it("leaves the game it was given unchanged", () => {
+		expect.hasAssertions();
+
+		const game = buildGame();
+		performAction(game, "sigh");
+
+		expect(game.run.stock.embers).toBe(0);
 	});
 
 	it("repeats an action 1,000 times at most", () => {
@@ -143,6 +108,40 @@ describe("performAction", () => {
 		expect(performAction(game, "sigh")).toBe(game);
 	});
 
+	it("buys nothing when the whole amount can't be paid for", () => {
+		expect.hasAssertions();
+
+		const game = buildGame({ run: { unlocks: { barracks: 0 }, stock: { embers: 60 } } });
+
+		expect(performAction(game, "train", 5)).toBe(game);
+	});
+
+	it("adds no embers beyond the size of the brazier", () => {
+		expect.hasAssertions();
+
+		expect(performAction(buildGame({ run: { stock: { embers: 49 } } }), "sigh", 5).run.stock.embers).toBe(50);
+	});
+
+	it("sheds power for the embers that fit the brazier", () => {
+		expect.hasAssertions();
+
+		expect(performAction(buildGame({ run: { stock: { embers: 47 } } }), "sigh", 5).run.shed).toBe(3);
+	});
+
+	it("sheds no power for embers spent", () => {
+		expect.hasAssertions();
+
+		expect(performAction(buildGame({ run: { unlocks: { barracks: 0 }, stock: { embers: 10 } } }), "train").run.shed).toBe(0);
+	});
+
+	it("carries out a piece of sabotage only once", () => {
+		expect.hasAssertions();
+
+		const game = performAction(buildGame({ run: { unlocks: { sabotage: 0 }, stock: { embers: 50 } } }), "sabotage:slouch", 2);
+
+		expect(game.run).toMatchObject({ levels: { slouch: 1 }, stock: { embers: 35 } });
+	});
+
 	it("refuses to sigh while sighing is illegal", () => {
 		expect.hasAssertions();
 
@@ -152,46 +151,46 @@ describe("performAction", () => {
 	});
 });
 
-describe("advanceGame", () => {
-	it("trains no soldier for the captain while the brazier has room", () => {
+describe("getPowerLost", () => {
+	it("returns half of all his power for the first ember", () => {
 		expect.hasAssertions();
 
-		expect(advanceGame(buildGame({ run: { officers: { ruda: "present" }, stock: { embers: 40 } } }), 2).run.trained).toBe(0);
+		expect(getPowerLost(buildGame(), 1)).toBe(5e23);
 	});
 
-	it("trains a soldier for the captain once the brazier is full", () => {
+	it("returns less than all his power however many embers come loose", () => {
 		expect.hasAssertions();
 
-		expect(advanceGame(buildGame({ run: { officers: { ruda: "present" }, stock: { embers: 50 } } }), 1.5).run.trained).toBe(1);
+		expect(getPowerLost(buildGame(), 1e9)).toBeLessThan(1e24);
 	});
 });
 
-describe("getGameView", () => {
-	it("shows only the throne at the start", () => {
+describe("advanceGame", () => {
+	it("spends nothing from the brazier on the captain's recruits", () => {
 		expect.hasAssertions();
 
-		expect(getGameView(buildGame()).panels.map(({ id }) => id)).toStrictEqual(["throne"]);
+		const game = advanceGame(buildGame({ run: { officers: { ruda: "present" }, stock: { embers: 50, soldiers: 8 } } }), 20);
+
+		expect(game.run.stock).toMatchObject({ embers: 50, soldiers: 9 });
 	});
 
-	it("shows every panel action as unavailable while a moment waits", () => {
+	it("trains no soldier for the captain while the brazier has room", () => {
 		expect.hasAssertions();
 
-		const view = getGameView(buildGame({ moments: [{ kind: "opening" }] }));
-
-		expect(view.panels.flatMap(({ actions }) => actions.map(({ isAvailable }) => isAvailable))).toStrictEqual([false]);
+		expect(advanceGame(buildGame({ run: { officers: { ruda: "present" }, stock: { soldiers: 8 } } }), 20).run.trained).toBe(0);
 	});
 
-	it("keeps a surrender on offer after shed power is taken back", () => {
+	it("sheds power for the embers the captain puts aside", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({ run: { unlocks: { surrenders: 0 }, levels: { slouch: 1 }, shed: 10, peakShed: 50 } });
+		const game = advanceGame(buildGame({ run: { officers: { ruda: "present" }, stock: { embers: 50, soldiers: 8 } } }), 5);
 
-		expect(getGameView(game).panels[0]?.actions.map(({ id }) => id)).toStrictEqual(["sigh", "surrender:stance"]);
+		expect(game.run.shed).toBeCloseTo(10);
 	});
 
-	it("shows power falling as it is shed", () => {
+	it("sheds no power into a full brazier without the captain", () => {
 		expect.hasAssertions();
 
-		expect(getGameView(buildGame({ run: { shed: 9 } })).power.amount.toNumber()).toBe(1e23);
+		expect(advanceGame(buildGame({ run: { stock: { embers: 50, soldiers: 8 } } }), 5).run.shed).toBe(0);
 	});
 });

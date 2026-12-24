@@ -1,0 +1,265 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 2,
+		"random": 3591614140,
+		"pending": 0,
+		"run": {
+			"seconds": 1490.8000000002019,
+			"stock": {
+				"embers": 97.63100000000011,
+				"soldiers": 23,
+				"iron": 5,
+				"moonwort": 2,
+				"paper": 1,
+				"blade": 12,
+				"tonic": 4,
+				"map": 0
+			},
+			"gathered": 17150.38099999927,
+			"shed": 19200.46606448855,
+			"peakShed": 19200.46606448855,
+			"shedRate": 13.349740454242191,
+			"trained": 163,
+			"levels": {
+				"slouch": 1,
+				"brazier": 3,
+				"stance": 1,
+				"swordArm": 1,
+				"sharpEye": 1,
+				"thickHide": 1
+			},
+			"rooms": {
+				"barracks": 2,
+				"kitchens": 1,
+				"gatehouse": 2,
+				"armoury": 1,
+				"treasury": 1
+			},
+			"officers": {},
+			"law": null,
+			"journey": {
+				"roadId": "monastery",
+				"remaining": 24.99999999999963,
+				"duration": 60
+			},
+			"lastRoadId": "monastery",
+			"craft": null,
+			"visitor": {
+				"familyId": "varo",
+				"generation": 1,
+				"gifts": ["blade", "tonic", "blade"],
+				"remaining": 149.3120000000074,
+				"duration": 279.312
+			},
+			"fights": 4,
+			"bestCloseness": 0.34507556763777475,
+			"suspicion": 0.38844647758208267,
+			"rests": {},
+			"uses": {
+				"road:quarry": 21,
+				"make:blade": 23,
+				"road:monastery": 7,
+				"make:tonic": 7,
+				"road:village": 1,
+				"make:map": 1
+			},
+			"unlocks": {
+				"surrenders": 3.0000000000000004,
+				"barracks": 13.999999999999982,
+				"brazier": 31.99999999999992,
+				"roads": 100.00000000000088,
+				"material:iron": 145.0000000000003,
+				"workshop": 145.0000000000003,
+				"stair": 207.19999999999678,
+				"suspicion": 447.39999999998315,
+				"habits": 447.39999999998315,
+				"court": 447.39999999998315,
+				"monastery": 447.39999999998315,
+				"material:moonwort": 527.599999999983,
+				"appearances": 777.6000000000398,
+				"village": 777.6000000000398,
+				"material:paper": 887.6000000000648,
+				"border": 1187.0000000001328
+			},
+			"sinceRecruit": 0
+		},
+		"legacy": {
+			"seconds": 1490.8000000002019,
+			"resets": 0,
+			"lessons": 0,
+			"levels": {},
+			"families": {
+				"varo": {
+					"generation": 1,
+					"experience": 1.0352267029133242
+				},
+				"bell": {
+					"generation": 2,
+					"experience": 1.7346537471742098
+				},
+				"sanni": {
+					"generation": 1,
+					"experience": 0.7939353686896762
+				}
+			},
+			"terror": null,
+			"scenes": {
+				"wedding": 1,
+				"goose": 1
+			},
+			"announced": {
+				"barracks": 1,
+				"brazier": 1,
+				"roads": 1,
+				"workshop": 1,
+				"habits": 1,
+				"court": 1,
+				"monastery": 1,
+				"appearances": 1,
+				"village": 1,
+				"border": 1
+			}
+		},
+		"moments": [],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Embers are no use on the floor. The soldiers in the yard look as if they could use one each.",
+				"tone": "calm"
+			},
+			{
+				"id": 2,
+				"text": "Someone has put a brazier beside you, to keep the embers off the rug. Nobody asks where they come from.",
+				"tone": "calm"
+			},
+			{
+				"id": 3,
+				"text": "There are enough soldiers now that some could be lost on the way to a quarry.",
+				"tone": "calm"
+			},
+			{
+				"id": 4,
+				"text": "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+				"tone": "calm"
+			},
+			{
+				"id": 5,
+				"text": "You unlock the old workshop yourself. The key was in your pocket. It has always been in your pocket.",
+				"tone": "calm"
+			},
+			{
+				"id": 6,
+				"text": "The first in sixty years. The Varo made swords for you once. They have come to return one.",
+				"tone": "warning"
+			},
+			{
+				"id": 7,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 8,
+				"text": "Kesh Varo came for you. Wrecked: the barracks, the kitchens.",
+				"tone": "grave"
+			},
+			{
+				"id": 9,
+				"text": "Someone else has heard. The monks of the Bell have adopted each other, all ninety of them, so that this can be a matter of family honour.",
+				"tone": "warning"
+			},
+			{
+				"id": 10,
+				"text": "They had one chance, and you were too good. You could stop being so good.",
+				"tone": "calm"
+			},
+			{
+				"id": 11,
+				"text": "The court would like to help. This is the most dangerous thing that has happened all year.",
+				"tone": "calm"
+			},
+			{
+				"id": 12,
+				"text": "The visitor was out of breath. There is a herb for that, and a lake it grows beside.",
+				"tone": "calm"
+			},
+			{
+				"id": 13,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 14,
+				"text": "You send the present. It takes four horses. They have had to build the house around it.",
+				"tone": "calm"
+			},
+			{
+				"id": 15,
+				"text": "Moonwort, in wet sacks. The soldiers have decided to take up the bells.",
+				"tone": "calm"
+			},
+			{
+				"id": 16,
+				"text": "Sister Number 41 came for you. Wrecked: the gatehouse.",
+				"tone": "grave"
+			},
+			{
+				"id": 17,
+				"text": "Word has reached the Sanni, who live a long way off and like it. They don't knock. They send an arrow ahead, with the date on it.",
+				"tone": "warning"
+			},
+			{
+				"id": 18,
+				"text": "A servant asked if you were feeling well. You will have to do something about that.",
+				"tone": "calm"
+			},
+			{
+				"id": 19,
+				"text": "The last one got lost twice on the way up and apologised to a broom cupboard. You will need paper.",
+				"tone": "calm"
+			},
+			{
+				"id": 20,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 21,
+				"text": "The goose stays. It has been given a rank by mistake, and outranks Ruda.",
+				"tone": "calm"
+			},
+			{
+				"id": 22,
+				"text": "Paper, pressed and tied with string. A note says the soldiers are very good at sitting quietly.",
+				"tone": "calm"
+			},
+			{
+				"id": 23,
+				"text": "Ilo Sanni came for you. Wrecked: the gatehouse, the armoury.",
+				"tone": "grave"
+			},
+			{
+				"id": 24,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 25,
+				"text": "Ruda suggests a march along the border, with drums. Nothing calms people like a threat.",
+				"tone": "calm"
+			},
+			{
+				"id": 26,
+				"text": "Brother Number 42 came for you. Wrecked: the barracks, the treasury.",
+				"tone": "grave"
+			},
+			{
+				"id": 27,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			}
+		],
+		"nextMessageId": 28,
+		"awaySeconds": 0
+	}
+}

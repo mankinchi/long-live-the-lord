@@ -9,11 +9,11 @@ import { drawLife } from "#/scene/life.ts";
 import { PLACES, WHOLE_CASTLE } from "#/scene/places.ts";
 
 const REVEAL_SECONDS = 7;
-const OPEN_SECONDS = 1.8;
-const CLOSE_SECONDS = 0.7;
-const LIFE_FADE_SECONDS = 0.6;
-// painting an inside holds up a frame, and the ink should still bleed in after it
-const LONGEST_FRAME_SECONDS = 0.1;
+// an inside starts to bleed in part-way through the glide and is finished as the camera stops
+const OPEN_SECONDS = GLIDE_SECONDS * 0.7;
+const CLOSE_SECONDS = 0.2;
+const LIFE_FADE_SECONDS = 0.25;
+const LIFE_LEAVE_SECONDS = 0.1;
 const IDLE_FRAME_MS = 1000 / 30;
 const LIFE_FRAMES_PER_SECOND = 12;
 // twice the sheet keeps the castle sharp when the camera moves in
@@ -85,6 +85,7 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 		"webglcontextrestored",
 		() => {
 			studio = createStudio();
+			void prepareInsides();
 			lastLifeFrame = -1;
 		},
 		{ signal },
@@ -92,7 +93,7 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 
 	const updateLife = (time: number, view: { left: number; top: number; size: number }) => {
 		const lifeFrame = Math.floor(time * LIFE_FRAMES_PER_SECOND);
-		if (!place || !activity || lifeOpacity === 0 || lifeFrame === lastLifeFrame) return;
+		if (!place || !activity || (lifeFrame === lastLifeFrame && !camera.isGliding(time))) return;
 
 		lastLifeFrame = lifeFrame;
 		const scale = lifeCanvas.width / (SHEET_WIDTH * view.size);
@@ -104,23 +105,25 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 	};
 
 	const present = (time: number) => {
-		const elapsed = isFrozen ? Infinity : Math.min(LONGEST_FRAME_SECONDS, Math.max(0, time - now));
+		const elapsed = isFrozen ? Infinity : Math.max(0, time - now);
 		now = time;
-		const hasArrived = time >= arrivesAt;
+		const isNear = time >= arrivesAt - OPEN_SECONDS;
 
-		if (inside && (inside.place !== place || !hasArrived)) {
+		if (inside && inside.place !== place) {
 			inside.openness = moveTowards(inside.openness, 0, elapsed / CLOSE_SECONDS);
 			if (inside.openness === 0) inside = undefined;
 		}
-		if (!inside && place && hasArrived && PLACES[place].paintInside) inside = { place, openness: 0 };
-		if (inside && inside.place === place && hasArrived) inside.openness = moveTowards(inside.openness, 1, elapsed / OPEN_SECONDS);
+		if (!inside && place && isNear && PLACES[place].paintInside) inside = { place, openness: 0 };
+		if (inside && inside.place === place) inside.openness = moveTowards(inside.openness, 1, elapsed / OPEN_SECONDS);
 
 		const insidePainting = inside && getInside(inside.place);
 		const isOpen = insidePainting !== undefined && inside!.openness === 1;
 		const view = camera.getView(time);
 
-		lifeOpacity = place && activity && hasArrived ? moveTowards(lifeOpacity, 1, elapsed / LIFE_FADE_SECONDS) : 0;
-		updateLife(time, insidePainting ? INSIDE_VIEW : view);
+		const canShowLife = activity && place && (inside ? inside.place === place : isNear && !PLACES[place].paintInside);
+		lifeOpacity = moveTowards(lifeOpacity, canShowLife ? 1 : 0, elapsed / (canShowLife ? LIFE_FADE_SECONDS : LIFE_LEAVE_SECONDS));
+		// figures that are leaving keep their last drawing
+		if (canShowLife) updateLife(time, insidePainting ? INSIDE_VIEW : view);
 
 		if (!isOpen) {
 			studio.painter.present(studio.castle, {
@@ -152,14 +155,13 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 		present(now);
 	});
 
-	// painting stops the page for a moment, so it waits for a quiet one
-	const prepareInsides = () => {
-		if (signal.aborted) return;
-
-		const nextPlace = (Object.keys(PLACES) as PlaceId[]).find((name) => PLACES[name].paintInside && !studio.insides.has(name));
-		if (!nextPlace) return;
-		getInside(nextPlace);
-		requestIdleCallback?.(prepareInsides);
+	// one at a time, with a pause that lets the page draw
+	const prepareInsides = async () => {
+		for (const name of Object.keys(PLACES) as PlaceId[]) {
+			await new Promise((resolve) => setTimeout(resolve));
+			if (signal.aborted) return;
+			getInside(name);
+		}
 	};
 
 	if (isFrozen) {
@@ -172,6 +174,7 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 		addEventListener("hashchange", presentFrozen, { signal });
 		presentFrozen();
 	} else {
+		present(0);
 		let start: number | undefined;
 		let lastDrawn = 0;
 		const drawFrame = (timestamp: number) => {
@@ -180,15 +183,14 @@ export const startCastle = (canvas: HTMLCanvasElement) => {
 			requestAnimationFrame(drawFrame);
 			start ??= timestamp;
 			const time = (timestamp - start) / 1000;
-			const isMoving = time <= REVEAL_SECONDS || time < arrivesAt + OPEN_SECONDS;
+			const isMoving = time <= REVEAL_SECONDS || time < arrivesAt + LIFE_FADE_SECONDS;
 			// 2 ms of slack stops a 60 Hz screen from dropping to 20 fps
 			if (!isMoving && timestamp - lastDrawn < IDLE_FRAME_MS - 2) return;
 
 			lastDrawn = timestamp;
 			present(time);
 		};
-		requestAnimationFrame(drawFrame);
-		setTimeout(() => requestIdleCallback?.(prepareInsides), (REVEAL_SECONDS + 1) * 1000);
+		void prepareInsides().finally(() => requestAnimationFrame(drawFrame));
 	}
 
 	return {

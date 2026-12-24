@@ -1,46 +1,66 @@
-import { type MouseEvent, useMemo } from "react";
-import type { ActionView } from "#/engine/view.ts";
-import { InkCanvas } from "#/ui/components/InkCanvas.tsx";
+import type { ActionView, GainView } from "#/engine/view.ts";
+import { InkFrame } from "#/ui/components/InkFrame.tsx";
 import { InkIcon } from "#/ui/components/InkIcon.tsx";
 import { InkMeter } from "#/ui/components/InkMeter.tsx";
-import { InkWash } from "#/ui/components/InkWash.tsx";
 import { useGameStore } from "#/ui/GameProvider.tsx";
-import { createCardDrawing } from "#/ui/ink/draw.ts";
-import { formatAmount } from "#/ui/lib/format.ts";
+import { formatAmount, formatGain } from "#/ui/lib/format.ts";
 import { getSeedForText } from "#/ui/lib/seed.ts";
 
-export const REPEAT_COUNT = 10;
+const Gain = ({ gain }: { gain: GainView }) => {
+	const { before, after } = formatGain(gain);
+
+	return (
+		<span className="flex items-baseline gap-2">
+			<span className="text-faded">{gain.label}</span>
+			<span className="tabular-nums">{before}</span>
+			<span className="text-faded">to</span>
+			<span className="font-bold tabular-nums">{after}</span>
+		</span>
+	);
+};
+
+const getCount = ({ owned = 0, limit }: ActionView) => {
+	if (limit !== undefined) return `${owned} of ${limit}`;
+	return owned > 0 ? String(owned) : undefined;
+};
 
 export const ActionCard = ({ action }: { action: ActionView }) => {
 	const store = useGameStore();
-	const seed = getSeedForText(action.id);
-	const drawFrame = useMemo(() => createCardDrawing(seed, action.isAvailable), [seed, action.isAvailable]);
-
-	const act = (event: MouseEvent) => store.act(action.id, event.shiftKey && action.canRepeat ? REPEAT_COUNT : 1);
 
 	return (
 		<button
 			type="button"
 			disabled={!action.isAvailable}
-			onClick={act}
+			onClick={() => store.act(action.id, action.buyTimes)}
 			className="group relative w-full shrink-0 px-5 pt-3.5 pb-5 text-left transition-transform active:enabled:translate-y-px"
 		>
-			<InkCanvas draw={drawFrame} />
-			<InkWash seed={seed} />
+			<InkFrame seed={getSeedForText(action.id)} isAvailable={action.isAvailable} />
 
 			<span className={`relative flex gap-4 ${action.isAvailable ? "" : "opacity-75"}`}>
 				<InkIcon icon={action.icon} />
 
 				<span className="min-w-0 flex-1">
 					<span className="flex items-baseline justify-between gap-4">
-						<span className="font-brush text-xl leading-7">{action.title}</span>
-						{action.owned !== undefined && action.owned > 0 && <span className="font-brush text-xl tabular-nums">{action.owned}</span>}
+						<span className="font-brush text-xl leading-7">
+							{action.title}
+							{action.buyTimes !== undefined && action.buyTimes > 1 && <span className="text-faded"> ×{action.buyTimes}</span>}
+						</span>
+						<span className="font-brush text-xl whitespace-nowrap tabular-nums">{getCount(action)}</span>
 					</span>
 					<span className="block text-sm leading-5 text-faded">{action.detail}</span>
-					{action.effect && <span className="mt-1 block text-sm leading-5 font-bold">{action.effect}</span>}
+
+					{(action.effect || action.gains) && (
+						<span className="mt-1.5 block text-sm leading-5">
+							{action.effect && <span className="block font-bold">{action.effect}</span>}
+							{action.gains?.map((gain) => (
+								<Gain key={gain.label} gain={gain} />
+							))}
+						</span>
+					)}
 
 					{(action.costs.length > 0 || action.blockedReason) && (
 						<span className="mt-1.5 flex flex-wrap gap-x-4 text-sm leading-5">
+							{action.costs.length > 0 && <span className="text-faded">Costs</span>}
 							{action.costs.map((cost) => (
 								<span key={cost.resourceId} className={cost.isAffordable ? "" : "text-vermilion"}>
 									{formatAmount(cost.amount)} {cost.name}

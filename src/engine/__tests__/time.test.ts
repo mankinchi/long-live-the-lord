@@ -6,7 +6,7 @@ import { buildGame } from "./buildGame.ts";
 const ARRIVED: Visitor = { familyId: "varo", generation: 0, gifts: [], remaining: 0, duration: 200 };
 
 const playRoadAndFight = (seed: number) => {
-	const run = { shed: 1e20, unlocks: { roads: 0 }, stock: { soldiers: 40 }, visitor: ARRIVED };
+	const run = { shed: 1e20, unlocks: { roads: 0, barracks: 0, workshop: 0 }, stock: { soldiers: 40 }, visitor: ARRIVED };
 	const fought = performAction(buildGame({ random: seed, run, moments: [{ kind: "arrival" }] }), "stance:gentle");
 	return advanceGame(performAction(performAction(fought, "moment:rise"), "road:quarry"), 60);
 };
@@ -66,7 +66,13 @@ describe("advanceGame", () => {
 		expect(advanceGame(game, 10)).toStrictEqual({
 			...game,
 			pending: expect.closeTo(0),
-			run: { ...game.run, gathered: expect.closeTo(1020), stock: { ...game.run.stock, embers: expect.closeTo(20) } },
+			run: {
+				...game.run,
+				gathered: expect.closeTo(1020),
+				shed: expect.closeTo(20),
+				peakShed: expect.closeTo(20),
+				stock: { ...game.run.stock, embers: expect.closeTo(20) },
+			},
 		});
 	});
 

@@ -16,8 +16,25 @@
 - Rival dark lords attack land. Losing a family's home ends that bloodline. Land supplies crafting, and garrisons tie up power.
 - Each system arrives as an earlier one winds down.
 
+### What the player is told
+
+- Everything that unlocks arrives with a short story in a window of its own, saying what it is and why the lord wants it.
+- Each resource has a place in the story, told when it first appears.
+- An upgrade shows what buying it does in real numbers, before and after, for the amount about to be bought. Never a bare percentage.
+- A choice says what each answer leads to, and each answer leads somewhere different.
+- An action that asks for a number of things says how many, and how many are left to give.
+- Nothing refers to something the player hasn't unlocked.
+- Whatever changes the lord's power over time is listed where the power is shown.
+- Weakening himself on purpose is called sabotage.
+
+### Buying
+
+- Buying has amounts of 1, 5, 10 and max. Clicking actions are one click each.
+- Soldiers sent out are partly lost, as a share of those sent. The rest come home.
+
 ## Decisions
 
+- **No Shift-click (2026-12-24).** Tri wants plain clicking, and set amounts for buying.
 - **PC only (2026-12-24).** Tri dropped the phone version because the game runs over several long sittings.
 - **Original world and characters.** The Dark Queen of Mortholme was the spark only; copy none of its names, characters, story or look.
 

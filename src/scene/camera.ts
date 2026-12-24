@@ -5,7 +5,7 @@ export const INSIDE_VIEW: Camera = { left: 0, top: 0, size: 1 };
 
 // where the focus lands on screen, in the middle of what the lord's sheet leaves open
 const ANCHOR = { x: 0.7, y: 0.45 };
-export const GLIDE_SECONDS = 1.8;
+export const GLIDE_SECONDS = 0.75;
 
 const ease = (amount: number) => (amount < 0.5 ? 4 * amount ** 3 : 1 - (-2 * amount + 2) ** 3 / 2);
 

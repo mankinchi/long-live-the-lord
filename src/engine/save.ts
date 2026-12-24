@@ -5,6 +5,8 @@ import { TERRORS } from "#/content/lessons.ts";
 import { RESOURCE_IDS } from "#/content/resources.ts";
 import { ROADS } from "#/content/roads.ts";
 import { SCENES } from "#/content/scenes.ts";
+import { UNLOCKS } from "#/content/unlocks.ts";
+import { shedPower } from "#/engine/formulas.ts";
 import type { Game, Moment, Visitor } from "#/engine/state.ts";
 import { createLegacy, SAVE_VERSION, TICK_SECONDS } from "#/engine/state.ts";
 
@@ -95,7 +97,10 @@ const readVisitor: Read<Visitor | null> = (value, name) => {
 
 const readFamilies = readObject<Game["legacy"]["families"]>(
 	Object.fromEntries(
-		FAMILY_IDS.map((id) => [id, withDefault(readObject({ generation: readCount, experience: readCount }), createLegacy().families[id])]),
+		FAMILY_IDS.map((id) => [
+			id,
+			withDefault(readObject({ generation: readCount, experience: readCount, spared: readCount }), createLegacy().families[id]),
+		]),
 	) as { [Id in keyof Game["legacy"]["families"]]: Read<Game["legacy"]["families"][Id]> },
 );
 
@@ -111,7 +116,6 @@ const readRun = readObject<Game["run"]>({
 	gathered: readCount,
 	shed: readCount,
 	peakShed: readCount,
-	shedRate: readCount,
 	trained: readCount,
 	levels: readRecord(readCount),
 	rooms: readRecord(readCount),
@@ -130,7 +134,7 @@ const readRun = readObject<Game["run"]>({
 	rests: readRecord(readCount),
 	uses: readRecord(readCount),
 	unlocks: readRecord(readCount),
-	sinceRecruit: readCount,
+	purse: readCount,
 });
 
 const readLegacy = readObject<Game["legacy"]>({
@@ -145,7 +149,7 @@ const readLegacy = readObject<Game["legacy"]>({
 });
 
 const readMoment: Read<Moment | null> = (value, name) => {
-	const { kind, title, text, sceneId } = readFields(value, name);
+	const { kind, title, text, sceneId, unlockId } = readFields(value, name);
 	switch (kind) {
 		case "opening":
 		case "arrival":
@@ -158,6 +162,10 @@ const readMoment: Read<Moment | null> = (value, name) => {
 		case "scene": {
 			const id = readKnownId(SCENES.map((scene) => scene.id))(sceneId, name);
 			return id === null ? null : { kind, sceneId: id };
+		}
+		case "unlock": {
+			const id = readKnownId(UNLOCKS.filter(({ story }) => story).map((unlock) => unlock.id))(unlockId, name);
+			return id === null ? null : { kind, unlockId: id };
 		}
 		default:
 			return reportDamage(name);
@@ -176,7 +184,10 @@ const readGame = readObject<Omit<Game, "moments"> & { moments: (Moment | null)[]
 	messages: readList(readObject({ id: readCount, text: readText, tone: readOneOf(["calm", "warning", "grave"]) })),
 	nextMessageId: readCount,
 	awaySeconds: readCount,
+	momentTimes: readList(readCount),
 });
+
+const STRENGTH_ONCE_KEPT_PER_HEIR = 1.5;
 
 // each entry turns a save of version index + 1 into the next version; add one whenever saved state changes shape
 const UPGRADES: ((game: Fields) => Fields)[] = [
@@ -190,7 +201,69 @@ const UPGRADES: ((game: Fields) => Fields)[] = [
 			legacy: { ...legacy, scenes: legacy.scenes ?? {}, announced: run.unlocks },
 		};
 	},
+	// sabotage was called surrenders, soldiers sent out were gone for good, and gifts had one shared limit
+	(game) => {
+		const run = readFields(game.run, "run");
+		const legacy = readFields(game.legacy, "legacy");
+		const stock = readFields(run.stock, "stock") as Record<string, number>;
+		const { surrenders, ...unlocks } = readFields(run.unlocks, "unlocks");
+		const visitor = run.visitor as Visitor | null;
+		const journey = run.journey as Game["run"]["journey"];
+		const gifts = [...new Set(visitor?.gifts)];
+		const spareGifts = visitor?.gifts.filter((gift, index, all) => all.indexOf(gift) !== index) ?? [];
+		const party = ROADS.find(({ id }) => id === journey?.roadId)?.soldiers ?? 0;
+		const families = Object.entries(readFields(legacy.families, "families")).map(([id, value]) => {
+			const { generation, experience } = value as { generation: number; experience: number };
+			return [id, { generation, experience: experience + generation * STRENGTH_ONCE_KEPT_PER_HEIR, spared: 0 }] as const;
+		});
+		const known = {
+			...unlocks,
+			...(surrenders === undefined ? {} : { sabotage: surrenders }),
+			...(visitor === null ? {} : { [`family:${visitor.familyId}`]: run.seconds }),
+		};
+		const everyStory = UNLOCKS.filter(({ story }) => story).map(({ id }) => id);
+		const told = [
+			...Object.keys(known),
+			...Object.keys(readFields(legacy.announced, "announced")),
+			...((legacy.resets as number) > 0 ? everyStory : []),
+		];
+		const met = families.filter(([, { generation }]) => generation > 0).map(([id]) => `family:${id}`);
+
+		const upgraded = {
+			...game,
+			// a moment may have been open when the save was made
+			momentTimes: [legacy.seconds],
+			run: {
+				...run,
+				unlocks: known,
+				purse: 0,
+				visitor: visitor && { ...visitor, gifts },
+				stock: {
+					...stock,
+					soldiers: (stock.soldiers ?? 0) + party,
+					...Object.fromEntries(gifts.map((gift) => [gift, (stock[gift] ?? 0) + spareGifts.filter((spare) => spare === gift).length])),
+				},
+			},
+			legacy: {
+				...legacy,
+				families: Object.fromEntries(families),
+				announced: Object.fromEntries([...told, ...met].map((id) => [id, 1])),
+			},
+		};
+		// embers now count as shed when they come loose, so the ones already in the brazier still have to
+		shedPower(upgraded as unknown as Game, stock.embers ?? 0);
+		return upgraded;
+	},
 ];
+
+const upgradeSave = (saved: Fields, version: number) => {
+	try {
+		return UPGRADES.slice(version - 1).reduce((game, upgrade) => upgrade(game), saved);
+	} catch (error) {
+		if (error instanceof TypeError) return reportDamage("an older part of it");
+		throw error;
+	}
+};
 
 export const serializeGame = (game: Game) => JSON.stringify({ format: FORMAT, game });
 
@@ -216,7 +289,7 @@ export const restoreGame = (text: string): Game => {
 	const version = readDuration(saved.version, "version");
 	if (version > SAVE_VERSION) throw new Error("This save comes from a newer version of the game.");
 
-	const current = UPGRADES.slice(version - 1).reduce((game, upgrade) => upgrade(game), saved);
+	const current = upgradeSave(saved, version);
 	const game = readGame({ ...current, version: SAVE_VERSION }, "everything");
 	return {
 		...game,

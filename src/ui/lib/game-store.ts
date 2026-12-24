@@ -8,7 +8,7 @@ import {
 	restoreGame,
 	serializeGame,
 } from "#/engine/game.ts";
-import type { GameView } from "#/engine/view.ts";
+import type { BuyAmount, GameView } from "#/engine/view.ts";
 import { type SaveStorage, createMemoryStorage, decodeCode, encodeCode, keepSave, listKeptSaves } from "#/ui/lib/saves.ts";
 
 export const SAVE_KEY = "long-live-the-lord/save";
@@ -18,7 +18,7 @@ export const REPLACED_SAVES_KEY = "long-live-the-lord/replaced-saves";
 const LONGEST_PLAY_GAP_SECONDS = 90;
 
 type RefusedSave = { reason: string; code: string };
-type Snapshot = { view: GameView; refusedSave?: RefusedSave; saveProblem?: string };
+type Snapshot = { view: GameView; buyAmount: BuyAmount; refusedSave?: RefusedSave; saveProblem?: string };
 type StoreOptions = {
 	// left out when the browser blocks storage
 	storage?: SaveStorage;
@@ -47,6 +47,7 @@ export const createGameStore = ({ storage: browserStorage, getTime, getSeed }: S
 	const storage = browserStorage ?? createMemoryStorage();
 	const listeners = new Set<() => void>();
 	let lastTick = getTime();
+	let buyAmount: BuyAmount = 1;
 	let refusedSave: RefusedSave | undefined;
 	let saveProblem = browserStorage
 		? undefined
@@ -70,11 +71,11 @@ export const createGameStore = ({ storage: browserStorage, getTime, getSeed }: S
 	};
 
 	let game = loadStoredGame();
-	let snapshot: Snapshot = { view: getGameView(game), refusedSave, saveProblem };
+	let snapshot: Snapshot = { view: getGameView(game, buyAmount), buyAmount, refusedSave, saveProblem };
 
 	const update = (nextGame: Game) => {
 		game = nextGame;
-		snapshot = { view: getGameView(game), refusedSave, saveProblem };
+		snapshot = { view: getGameView(game, buyAmount), buyAmount, refusedSave, saveProblem };
 		for (const listener of listeners) listener();
 	};
 
@@ -122,6 +123,10 @@ export const createGameStore = ({ storage: browserStorage, getTime, getSeed }: S
 			update(seconds > LONGEST_PLAY_GAP_SECONDS ? creditTimeAway(game, seconds) : advanceGame(game, seconds));
 		},
 		act: (actionId: string, times = 1) => update(performAction(game, actionId, times)),
+		setBuyAmount: (nextAmount: BuyAmount) => {
+			buyAmount = nextAmount;
+			update(game);
+		},
 		save,
 		exportCode: () => encodeCode(encodeGame()),
 		importCode: (code: string) => replaceGame(loadSave(decodeCode(code))),

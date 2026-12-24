@@ -5,7 +5,7 @@ Tri doesn't read this folder. Everything here is decided by agents.
 | File | Holds |
 | --- | --- |
 | `arc.md` | the whole story and timetable, run by run, and the tone |
-| `power.md` | power, embers, small surrenders, neglected habits, later bequests |
+| `power.md` | power, embers, sabotage, bad habits, later bequests |
 | `soldiers.md` | soldiers, roads, materials, the workshop |
 | `visitors.md` | hero families, heirs, gifts, fights, rooms, the apprentice |
 | `court.md` | staff, laws, suspicion, the show of terror, lessons kept |

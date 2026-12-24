@@ -9,7 +9,7 @@ type InkDialogProps = {
 	onClose?: () => void;
 };
 
-const drawFrame = createCardDrawing(4021, true);
+const drawFrame = createCardDrawing(4021, "plain");
 
 const openDialog = (dialog: HTMLDialogElement) => {
 	dialog.showModal();

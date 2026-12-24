@@ -78,22 +78,32 @@ export type IconId =
 	| "steps"
 	| "hills";
 
+// real totals before and after; percent runs from 0 to 100
+export type GainView = { label: string; from: Decimal; to: Decimal; unit: "amount" | "perSecond" | "percent" | "seconds" };
+
+export type BuyAmount = 1 | 5 | 10 | "max";
+
 export type ActionView = {
 	id: string;
 	icon: IconId;
 	title: string;
 	detail: string;
 	effect?: string;
+	// what it changes, for the amount about to be bought
+	gains?: GainView[];
 	// heading this action sits under within its panel
 	group?: string;
 	costs: CostView[];
 	owned?: number;
+	// how many times it can ever be done
+	limit?: number;
 	isAvailable: boolean;
 	// why a visible action can't be taken, when it isn't the cost
 	blockedReason?: string;
 	// 0 to 1 while the action is under way
 	progress?: number;
-	canRepeat: boolean;
+	// how many the chosen buying amount comes to; left out for actions that are done one at a time
+	buyTimes?: number;
 };
 
 // the part of the painted castle a panel belongs to
@@ -104,7 +114,15 @@ export type ActivityKind = "drill" | "march" | "craft" | "audience" | "pace" | "
 // what the figures there are doing now, with an intensity from 0 to 1
 export type ActivityView = { kind: ActivityKind; intensity: number };
 
-export type PanelView = { id: string; title: string; intro?: string; place: PlaceId; activity?: ActivityView; actions: ActionView[] };
+export type PanelView = {
+	id: string;
+	title: string;
+	intro?: string;
+	place: PlaceId;
+	activity?: ActivityView;
+	visitor?: VisitorView;
+	actions: ActionView[];
+};
 
 export type ResourceView = { id: string; icon: IconId; name: string; hint: string; amount: Decimal; perSecond: Decimal; limit?: Decimal };
 
@@ -120,7 +138,8 @@ export type MomentView = {
 };
 
 // someone climbing the stair; progress runs from 0 to 1 at the door
-export type VisitorView = { name: string; detail: string; progress: number; secondsLeft: number };
+// the id is new for every visit, even by the same person
+export type VisitorView = { id: string; name: string; detail: string; progress: number; secondsLeft: number };
 
 export type GameView = {
 	power: {
@@ -128,6 +147,8 @@ export type GameView = {
 		perSecond: Decimal;
 		// 0 at full power, 1 when weak enough to die
 		weakness: number;
+		// everything that raises or lowers the power over time
+		sources: { label: string; perSecond: Decimal }[];
 	};
 	suspicion?: { level: number; perSecond: number };
 	resources: ResourceView[];
@@ -135,7 +156,6 @@ export type GameView = {
 	// newest last
 	messages: MessageView[];
 	moment?: MomentView;
-	visitor?: VisitorView;
 	// a hint that something unknown is near, never what it is
 	rumour?: string;
 	isOver: boolean;

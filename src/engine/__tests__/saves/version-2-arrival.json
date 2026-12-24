@@ -1,0 +1,227 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 2,
+		"random": 3279484467,
+		"pending": 0,
+		"run": {
+			"seconds": 1098.0000000001125,
+			"stock": {
+				"embers": 64.40799999999746,
+				"soldiers": 22,
+				"iron": 1,
+				"moonwort": 0,
+				"paper": 0,
+				"blade": 16,
+				"tonic": 0,
+				"map": 0
+			},
+			"gathered": 12836.407999999472,
+			"shed": 13870.073354713868,
+			"peakShed": 13870.073354713868,
+			"shedRate": 15.365860042978218,
+			"trained": 122,
+			"levels": {
+				"slouch": 1,
+				"brazier": 3,
+				"stance": 1,
+				"swordArm": 1,
+				"sharpEye": 1
+			},
+			"rooms": {
+				"gatehouse": 1,
+				"kitchens": 1,
+				"barracks": 1
+			},
+			"officers": {},
+			"law": null,
+			"journey": {
+				"roadId": "quarry",
+				"remaining": 19.999999999999932,
+				"duration": 40
+			},
+			"lastRoadId": "quarry",
+			"craft": {
+				"giftId": "blade",
+				"remaining": 10.000000000000043,
+				"duration": 22
+			},
+			"visitor": {
+				"familyId": "sanni",
+				"generation": 0,
+				"gifts": ["blade", "blade", "blade"],
+				"remaining": -0.1999999999912796,
+				"duration": 303.6
+			},
+			"fights": 2,
+			"bestCloseness": 0.34798069754444577,
+			"suspicion": 0.23166728811282428,
+			"rests": {},
+			"uses": {
+				"road:quarry": 24,
+				"make:blade": 25
+			},
+			"unlocks": {
+				"surrenders": 3.0000000000000004,
+				"barracks": 12.999999999999986,
+				"brazier": 30.999999999999922,
+				"roads": 104.00000000000094,
+				"material:iron": 148.00000000000014,
+				"workshop": 148.00000000000014,
+				"stair": 250.19999999999433,
+				"suspicion": 490.3999999999807,
+				"habits": 490.3999999999807,
+				"court": 490.3999999999807,
+				"monastery": 490.3999999999807,
+				"appearances": 794.2000000000436,
+				"village": 794.2000000000436
+			},
+			"sinceRecruit": 0
+		},
+		"legacy": {
+			"seconds": 1098.0000000001125,
+			"resets": 0,
+			"lessons": 0,
+			"levels": {},
+			"families": {
+				"varo": {
+					"generation": 1,
+					"experience": 1.0439420926333374
+				},
+				"bell": {
+					"generation": 1,
+					"experience": 0.7299065964359485
+				},
+				"sanni": {
+					"generation": 0,
+					"experience": 0
+				}
+			},
+			"terror": null,
+			"scenes": {
+				"wedding": 1,
+				"goose": 1
+			},
+			"announced": {
+				"barracks": 1,
+				"brazier": 1,
+				"roads": 1,
+				"workshop": 1,
+				"habits": 1,
+				"court": 1,
+				"monastery": 1,
+				"appearances": 1,
+				"village": 1
+			}
+		},
+		"moments": [
+			{
+				"kind": "arrival"
+			}
+		],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Embers are no use on the floor. The soldiers in the yard look as if they could use one each.",
+				"tone": "calm"
+			},
+			{
+				"id": 2,
+				"text": "Someone has put a brazier beside you, to keep the embers off the rug. Nobody asks where they come from.",
+				"tone": "calm"
+			},
+			{
+				"id": 3,
+				"text": "There are enough soldiers now that some could be lost on the way to a quarry.",
+				"tone": "calm"
+			},
+			{
+				"id": 4,
+				"text": "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+				"tone": "calm"
+			},
+			{
+				"id": 5,
+				"text": "You unlock the old workshop yourself. The key was in your pocket. It has always been in your pocket.",
+				"tone": "calm"
+			},
+			{
+				"id": 6,
+				"text": "The first in sixty years. The Varo made swords for you once. They have come to return one.",
+				"tone": "warning"
+			},
+			{
+				"id": 7,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 8,
+				"text": "Kesh Varo came for you. Wrecked: the gatehouse, the kitchens.",
+				"tone": "grave"
+			},
+			{
+				"id": 9,
+				"text": "Someone else has heard. The monks of the Bell have adopted each other, all ninety of them, so that this can be a matter of family honour.",
+				"tone": "warning"
+			},
+			{
+				"id": 10,
+				"text": "They had one chance, and you were too good. You could stop being so good.",
+				"tone": "calm"
+			},
+			{
+				"id": 11,
+				"text": "The court would like to help. This is the most dangerous thing that has happened all year.",
+				"tone": "calm"
+			},
+			{
+				"id": 12,
+				"text": "The visitor was out of breath. There is a herb for that, and a lake it grows beside.",
+				"tone": "calm"
+			},
+			{
+				"id": 13,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 14,
+				"text": "You send the present. It takes four horses. They have had to build the house around it.",
+				"tone": "calm"
+			},
+			{
+				"id": 15,
+				"text": "Sister Number 41 came for you. Wrecked: the barracks.",
+				"tone": "grave"
+			},
+			{
+				"id": 16,
+				"text": "Word has reached the Sanni, who live a long way off and like it. They don't knock. They send an arrow ahead, with the date on it.",
+				"tone": "warning"
+			},
+			{
+				"id": 17,
+				"text": "A servant asked if you were feeling well. You will have to do something about that.",
+				"tone": "calm"
+			},
+			{
+				"id": 18,
+				"text": "The last one got lost twice on the way up and apologised to a broom cupboard. You will need paper.",
+				"tone": "calm"
+			},
+			{
+				"id": 19,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{
+				"id": 20,
+				"text": "The goose stays. It has been given a rank by mistake, and outranks Ruda.",
+				"tone": "calm"
+			}
+		],
+		"nextMessageId": 21,
+		"awaySeconds": 0
+	}
+}

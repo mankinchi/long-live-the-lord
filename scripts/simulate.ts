@@ -1,5 +1,5 @@
 // Usage: node scripts/simulate.ts [seeds per style]. Plays the opening with three styles of player and reports the pacing.
-// Fails when a player never reaches the reset, reaches it outside 35-100 minutes, or has nothing to do for over 4 minutes.
+// Fails when a player never reaches the reset, reaches it outside 45-85 minutes, has nothing to do for over 4 minutes, meets three moments in three minutes, or two within 75 seconds.
 import { registerHooks } from "node:module";
 
 registerHooks({
@@ -35,7 +35,7 @@ const STYLES: Style[] = [
 		patience: 200,
 		helpsWisely: true,
 		hidesFrom: 0.45,
-		getStance: (suspicion) => (suspicion > 0.75 ? "terrible" : suspicion < 0.35 ? "clumsy" : "gentle"),
+		getStance: (suspicion) => (suspicion > 0.75 ? "terrible" : suspicion < 0.2 ? "mercy" : "gentle"),
 	},
 	{
 		name: "casual",
@@ -55,19 +55,23 @@ const STYLES: Style[] = [
 		patience: 30,
 		helpsWisely: false,
 		hidesFrom: 2,
-		getStance: () => "clumsy",
+		getStance: () => "mercy",
 	},
 ];
 
 const LIMIT_SECONDS = 150 * 60;
 const SECOND_RUN_SECONDS = 15 * 60;
-const EARLIEST_RESET = 35 * 60;
-const LATEST_RESET = 100 * 60;
+const EARLIEST_RESET = 45 * 60;
+const LATEST_RESET = 85 * 60;
 const LONGEST_IDLE = 4 * 60;
+const CROWDED_SECONDS = 3 * 60;
+const LEAST_GAP_SECONDS = 75;
 
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 const getActions = (view: View) => view.panels.flatMap(({ actions }) => actions);
+
+const getVisitor = (view: View) => view.panels.find(({ visitor }) => visitor)?.visitor;
 
 const getEmberCost = (action: ReturnType<typeof getActions>[number]) =>
 	action.costs.find(({ resourceId }) => resourceId === "embers")?.amount.toNumber() ?? 0;
@@ -86,6 +90,7 @@ const play = (style: Style, seed: number) => {
 	let resetAt: number | undefined;
 	let resetSummary = "";
 	const curve: string[] = [];
+	const momentTimes: number[] = [];
 	const random = { state: seed * 7919 + 13 };
 	const roll = () => {
 		random.state = (Math.imul(random.state, 1664525) + 1013904223) >>> 0;
@@ -112,7 +117,7 @@ const play = (style: Style, seed: number) => {
 		if (!view.moment) return;
 		if (view.moment.kind === "arrival") {
 			const wanted = `stance:${style.getStance(view.suspicion?.level ?? 0)}`;
-			act(view.moment.choices.some(({ id }) => id === wanted) ? wanted : "stance:gentle");
+			act(wanted);
 			fights.push(`${formatTime(elapsed)} ${game.run.bestCloseness.toFixed(2)}`);
 			return;
 		}
@@ -131,12 +136,12 @@ const play = (style: Style, seed: number) => {
 			const embers = view.resources[0]!;
 			const amount = embers.amount.toNumber();
 			const size = embers.limit!.toNumber();
-			const goal = actions.filter(({ id }) => id.startsWith("surrender:")).toSorted((a, b) => getEmberCost(a) - getEmberCost(b))[0];
+			const goal = actions.filter(({ id }) => id.startsWith("sabotage:")).toSorted((a, b) => getEmberCost(a) - getEmberCost(b))[0];
 			const goalCost = goal ? getEmberCost(goal) : 0;
 			const train = actions.find(({ id }) => id === "train");
 			const trainCost = train ? getEmberCost(train) : Infinity;
 			const officer = actions.find(({ id, costs, isAvailable }) => id.startsWith("officer:") && costs.length > 0 && isAvailable);
-			const tested = FAMILIES.find(({ approach }) => view.visitor?.detail.startsWith(approach))?.tests;
+			const tested = FAMILIES.find(({ approach }) => getVisitor(view)?.detail.startsWith(approach))?.tests;
 			const habit = actions.find(({ id }) => id === `habit:${tested}`);
 
 			if (goal?.isAvailable && act(goal.id)) continue;
@@ -155,11 +160,11 @@ const play = (style: Style, seed: number) => {
 
 	const manageErrands = () => {
 		const view = getGameView(game);
-		const family = FAMILIES.find(({ approach }) => view.visitor?.detail.startsWith(approach));
+		const family = FAMILIES.find(({ approach }) => getVisitor(view)?.detail.startsWith(approach));
 		const { stock } = game.run;
 		const gifts = style.helpsWisely && family ? [family.favourite, "blade", "tonic", "map"] : ["blade", "tonic", "map"];
 		for (const gift of gifts) {
-			const isWorthwhile = !style.helpsWisely || gift === family?.favourite || (view.visitor?.secondsLeft ?? 0) < 60;
+			const isWorthwhile = !style.helpsWisely || gift === family?.favourite || (getVisitor(view)?.secondsLeft ?? 0) < 60;
 			if (isWorthwhile) act(`leave:${gift}`);
 		}
 		const needs = [
@@ -176,8 +181,8 @@ const play = (style: Style, seed: number) => {
 			);
 		if ((view.suspicion?.level ?? 0) > style.hidesFrom) act("road:border");
 		for (const { road, gift, material } of wanted) {
-			const isNeeded = material < 12 && stock[gift as "blade"] < 4;
-			if (isNeeded && stock.soldiers >= (style.helpsWisely ? 24 : 12)) act(`road:${road}`);
+			const isNeeded = material < 24 && stock[gift as "blade"] < 3;
+			if (isNeeded) act(`road:${road}`);
 		}
 		for (const { gift } of wanted) act(`make:${gift}`);
 		if (!game.run.law) act(`law:${["gleaning", "openGates", "idleDays", "silence"][seed % 4]}`);
@@ -204,6 +209,8 @@ const play = (style: Style, seed: number) => {
 			act("sigh", Math.floor(sighs));
 			sighs %= 1;
 		}
+		const opened = game.momentTimes.at(-1);
+		if (opened !== undefined && opened !== momentTimes.at(-1)) momentTimes.push(opened);
 		game = advanceGame(game, 1);
 		elapsed += 1;
 		idle += 1;
@@ -219,6 +226,12 @@ const play = (style: Style, seed: number) => {
 	if (idle > longestIdle.seconds) longestIdle = { seconds: idle, at: elapsed };
 	return {
 		firsts,
+		crowded: momentTimes.filter(
+			(time, index) =>
+				time - (momentTimes[index - 2] ?? Number.NEGATIVE_INFINITY) < CROWDED_SECONDS ||
+				(index > 1 && time - momentTimes[index - 1]! < LEAST_GAP_SECONDS),
+		).length,
+		moments: momentTimes.length,
 		resetAt,
 		resetSummary,
 		unlocks,
@@ -241,10 +254,11 @@ for (const style of STYLES) {
 	console.log(
 		`longest stale ${results.map(({ longestStale }) => `${formatTime(longestStale.seconds)}@${formatTime(longestStale.at)}`).join("  ")}`,
 	);
+	console.log(`moments       ${results.map(({ moments, crowded }) => `${moments} (${crowded} crowded)`).join("  ")}`);
 	console.log(`second run, 15 min in: weakness ${results.map(({ secondWeakness }) => secondWeakness.toFixed(3)).join("  ")}`);
 	const failures = results.filter(
-		({ resetAt, longestIdle }) =>
-			resetAt === undefined || resetAt < EARLIEST_RESET || resetAt > LATEST_RESET || longestIdle.seconds > LONGEST_IDLE,
+		({ resetAt, longestIdle, crowded }) =>
+			crowded > 0 || resetAt === undefined || resetAt < EARLIEST_RESET || resetAt > LATEST_RESET || longestIdle.seconds > LONGEST_IDLE,
 	);
 	if (failures.length > 0) {
 		console.log(`FAILED for ${failures.length} of ${results.length} seeds`);

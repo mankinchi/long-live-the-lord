@@ -1,5 +1,5 @@
-import { type Point, type Rgb, INK, VERMILION, createCurve, drawStroke, roughenOutline, tracePolygon } from "#/render/brush.ts";
-import { getLayeredNoise, getNoise } from "#/render/random.ts";
+import { type Point, type Rgb, INK, VERMILION, createCurve, drawDab, drawStroke, roughenOutline, tracePolygon } from "#/render/brush.ts";
+import { getNoise } from "#/render/random.ts";
 
 export type DrawInk = (context: CanvasRenderingContext2D, width: number, height: number) => void;
 
@@ -76,10 +76,11 @@ export const drawSheet: DrawInk = (context, width, height) => {
 };
 
 export const createCardDrawing =
-	(seed: number, isAvailable: boolean): DrawInk =>
+	(seed: number, tone: "bold" | "plain" | "faint"): DrawInk =>
 	(context, width, height) => {
 		const inset = 5;
-		const alpha = isAvailable ? 0.88 : 0.3;
+		const alpha = tone === "faint" ? 0.3 : 0.88;
+		const weight = tone === "bold" ? 1.9 : 1;
 		const lines: [Point, Point, Point][] = [
 			[
 				[inset - 3, inset + 2],
@@ -104,29 +105,12 @@ export const createCardDrawing =
 		];
 		for (const [index, [from, control, to]] of lines.entries()) {
 			drawStroke(context, createCurve(from, control, to), {
-				width: index % 2 === 0 ? 3.4 : 2.6,
+				width: (index % 2 === 0 ? 3.4 : 2.6) * weight,
 				alpha,
 				seed: seed + index * 7,
 				dryness: 0.5,
 				getPressure: getUnevenPressure,
 			});
-		}
-		wearInk(context, width, height);
-	};
-
-export const createWashDrawing =
-	(seed: number, colour: Rgb = INK): DrawInk =>
-	(context, width, height) => {
-		for (let sweep = 0; sweep < 3; sweep++) {
-			const y = height * (0.24 + sweep * 0.26);
-			drawStroke(
-				context,
-				[
-					[4, y + getNoise(seed, sweep) * 6],
-					[width - 4 - getLayeredNoise(seed, sweep * 3) * 24, y],
-				],
-				{ width: height * 0.42, alpha: 0.13, seed: seed + sweep, dryness: 0.55, colour, getPressure: getUnevenPressure },
-			);
 		}
 		wearInk(context, width, height);
 	};
@@ -158,22 +142,13 @@ export const createRuleDrawing =
 		wearInk(context, width, height);
 	};
 
-export const drawNote: DrawInk = (context, width, height) => {
-	const torn = roughenOutline(
-		[
-			[5, 5],
-			[width - 5, 6],
-			[width - 6, height - 5],
-			[6, height - 6],
-		],
-		3,
-		23,
-	);
-	context.save();
-	context.shadowColor = "rgba(27,26,28,0.3)";
-	context.shadowBlur = 5;
-	tracePolygon(context, torn);
-	context.fillStyle = "rgba(240,233,219,0.94)";
-	context.fill();
-	context.restore();
+export const drawDot: DrawInk = (context, width, height) => {
+	drawDab(context, [width / 2, height / 2], {
+		width: width * 0.8,
+		height: height * 0.8,
+		angle: 0.4,
+		alpha: 0.95,
+		seed: 6,
+		colour: VERMILION,
+	});
 };

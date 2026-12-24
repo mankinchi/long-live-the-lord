@@ -3,12 +3,23 @@
 @import "@fontsource/shippori-mincho/latin-500.css";
 @import "@fontsource/shippori-mincho/latin-700.css";
 
+/* the digits of Yuji Boku read alike, 1 and 7 most of all */
+@font-face {
+	font-family: "Clear Digits";
+	src: url("@fontsource/yuji-mai/files/yuji-mai-latin-400-normal.woff2") format("woff2");
+	font-display: swap;
+	unicode-range: U+2C, U+2E-39;
+}
+
+/* most laptop windows */
+@custom-variant short (@media (max-height: 820px));
+
 @theme {
 	--color-paper: #ebe3d3;
 	--color-ink: #1b1a1c;
 	--color-faded: #57524c;
 	--color-vermilion: #a32416;
-	--font-brush: "Yuji Boku", serif;
+	--font-brush: "Clear Digits", "Yuji Boku", serif;
 	--font-text: "Shippori Mincho", serif;
 	--animate-soak: soak 1.4s ease-out both;
 }
