@@ -1,9 +1,15 @@
-import { type Point, VERMILION, createCurve, drawDab, drawStroke } from "#/render/brush.ts";
+import { type Point, VERMILION, createCurve, drawStroke } from "#/render/brush.ts";
 import { type SoftPatch, type Sheet, addPlane, createSheet, drawSoftPatch, drawWash } from "#/render/sheet.ts";
 import { drawRampart, drawTower } from "#/scene/building.ts";
-import { drawCrag, drawFarRidge, drawPine, drawSky, drawSplatter, drawStair } from "#/scene/land.ts";
+import { drawCrag, drawFarRidge, drawPine, drawSky, drawSplatter, drawStair, drawTerrace } from "#/scene/land.ts";
 
 export const BANNER = { x: 822, y: 338, width: 32, height: 158 };
+
+// from the valley up to the gate
+export const STAIR: Point[] = [
+	...createCurve([330, 940], [520, 880], [578, 786], 40),
+	...createCurve([578, 786], [612, 706], [784, 654], 34).slice(1),
+];
 
 const paintBanner = (sheet: Sheet) =>
 	addPlane(sheet, [], (plane) => {
@@ -186,7 +192,8 @@ export const paintCastle = (scale: number): Sheet => {
 		drawPine(plane, [1492, 600], 118, 0.24, 0.8, 1900);
 	});
 
-	const stair = [...createCurve([330, 940], [520, 880], [578, 786], 40), ...createCurve([578, 786], [612, 706], [784, 654], 34).slice(1)];
+	addPlane(sheet, [], (plane) => drawTerrace(plane, 0.95, 2500));
+
 	addPlane(
 		sheet,
 		[
@@ -194,11 +201,12 @@ export const paintCastle = (scale: number): Sheet => {
 			{ at: [470, 830], radius: [90, 34], strength: 0.5 },
 		],
 		(plane) => {
-			const spur = stair
-				.filter((_, index) => index % 7 === 0)
-				.map(([x, y], index): Point => [x - 52 + index * 3, y + (index % 2) * 12 - 4]);
+			const spur = STAIR.filter((_, index) => index % 7 === 0).map(([x, y], index): Point => [
+				x - 52 + index * 3,
+				y + (index % 2) * 12 - 4,
+			]);
 			drawCrag(plane, { crest: [...spur, [800, 668], [812, 760]], bottom: 960, tone: 0.9, seed: 67, lean: 0.1, ribGap: 44 });
-			drawStair(plane, stair, { near: 96, far: 34 }, 0.95, 2000);
+			drawStair(plane, STAIR, { near: 96, far: 34 }, 0.95, 2000);
 		},
 	);
 
@@ -239,8 +247,6 @@ export const paintCastle = (scale: number): Sheet => {
 				seed: x + 1,
 			});
 		}
-		drawDab(plane.ink, [566, 791], { width: 11, height: 25, angle: 0.08, alpha: 0.95, seed: 2300 });
-		drawDab(plane.ink, [566, 774], { width: 8, height: 8, angle: 0, alpha: 0.95, seed: 2301 });
 	});
 
 	addPlane(sheet, [], (plane) => {

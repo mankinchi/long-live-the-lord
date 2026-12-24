@@ -1,9 +1,11 @@
 # 🏯 Status
 
-**Now:** building the first playable piece of the game.
+**Now:** the opening is playable, from the first click to the first full reset (about 1 to 1.5 hours).
 
-- ✅ The look is approved: https://claude.ai/artifact/Uxu19KKiQMRhVSiH1RGijC
-- 🔨 Designing every system and building the rules engine, with simulated players checking the length.
-- 🔨 Building the castle screen in the same ink style, with saving in the browser.
-- 💡 If time allows: ink animations for fights and ascension.
-- Waiting on Main PC: four style reference images (not blocking).
+- ▶️ Play: https://claude.ai/artifact/Uxu19KKiQMRhVSiH1RGijC (private to Tri)
+- ✅ The whole game is designed. Simulated players finish the opening in 41-85 minutes.
+- ✅ Every area of the castle has its own view and living ink figures. Every option has an icon.
+- ✅ Saving in the browser, with backups and save codes.
+- ⏭️ Next: Tri's feedback on the opening, then the second run.
+- ⏸️ Waiting on Tri: when to put it on its own web address.
+- ⏸️ Accessibility is parked.

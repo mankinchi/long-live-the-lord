@@ -1,7 +1,7 @@
 import { type Point, type Rgb, INK, getColour, roughenOutline, tracePolygon } from "#/render/brush.ts";
 
 export const SHEET_WIDTH = 1600;
-const SHEET_HEIGHT = 900;
+export const SHEET_HEIGHT = 900;
 
 const WHITE: Rgb = [255, 255, 255];
 
@@ -22,11 +22,17 @@ const createLayer = (scale: number, background?: string): Layer => {
 	return context;
 };
 
-export type Sheet = { scale: number; wash: Layer; ink: Layer; wetness: Layer; mist: Layer };
+export type Sheet = { scale: number; scratch: Plane; wash: Layer; ink: Layer; wetness: Layer; mist: Layer };
 export type Plane = { cover: Layer; wash: Layer; ink: Layer; wetness: Layer };
 
 export const createSheet = (scale: number): Sheet => ({
 	scale,
+	scratch: {
+		cover: createLayer(scale),
+		wash: createLayer(scale),
+		ink: createLayer(scale),
+		wetness: createLayer(scale),
+	},
 	wash: createLayer(scale, "#fff"),
 	ink: createLayer(scale, "#fff"),
 	wetness: createLayer(scale, "#000"),
@@ -64,17 +70,20 @@ const stamp = (source: Layer, target: Layer) => {
 };
 
 export const addPlane = (sheet: Sheet, erasures: SoftPatch[], paint: (plane: Plane) => void) => {
-	const plane: Plane = {
-		cover: createLayer(sheet.scale),
-		wash: createLayer(sheet.scale),
-		ink: createLayer(sheet.scale),
-		wetness: createLayer(sheet.scale),
-	};
+	const plane = sheet.scratch;
+	for (const layer of Object.values(plane)) {
+		layer.save();
+		layer.resetTransform();
+		layer.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+		layer.restore();
+	}
 	paint(plane);
 
 	for (const layer of Object.values(plane)) {
+		layer.save();
 		layer.globalCompositeOperation = "destination-out";
 		for (const erasure of erasures) drawSoftPatch(layer, erasure, { plateau: 0.55, plateauStrength: 0.7 });
+		layer.restore();
 	}
 
 	stamp(plane.cover, sheet.wash);

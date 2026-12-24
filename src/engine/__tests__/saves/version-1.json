@@ -1,0 +1,129 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 1,
+		"random": 3031295961,
+		"pending": 5.551115123125783e-17,
+		"run": {
+			"seconds": 230.99999999999542,
+			"stock": {
+				"embers": 18.374999999999915,
+				"soldiers": 22,
+				"iron": 3,
+				"moonwort": 0,
+				"paper": 0,
+				"blade": 0,
+				"tonic": 0,
+				"map": 0
+			},
+			"gathered": 3099.3749999999823,
+			"shed": 3081,
+			"shedRate": 18.13764372557269,
+			"trained": 42,
+			"levels": {
+				"slouch": 1,
+				"brazier": 3,
+				"stance": 1
+			},
+			"rooms": {},
+			"officers": {},
+			"law": null,
+			"journey": {
+				"roadId": "quarry",
+				"remaining": 20.99999999999993,
+				"duration": 40
+			},
+			"lastRoadId": "quarry",
+			"craft": {
+				"giftId": "blade",
+				"remaining": 3.0000000000000453,
+				"duration": 22
+			},
+			"visitor": {
+				"familyId": "varo",
+				"generation": 0,
+				"gifts": ["blade", "blade", "blade"],
+				"remaining": 163.20000000000437,
+				"duration": 240
+			},
+			"fights": 0,
+			"bestCloseness": 0,
+			"suspicion": 0.036000000000000004,
+			"rests": {},
+			"uses": {
+				"road:quarry": 4,
+				"make:blade": 3
+			},
+			"unlocks": {
+				"surrenders": 1,
+				"barracks": 6.000000000000003,
+				"brazier": 14.999999999999979,
+				"roads": 52.0000000000002,
+				"material:iron": 92.00000000000077,
+				"workshop": 92.00000000000077,
+				"stair": 154.1999999999998
+			},
+			"sinceRecruit": 0
+		},
+		"legacy": {
+			"seconds": 230.99999999999542,
+			"resets": 0,
+			"lessons": 0,
+			"levels": {},
+			"families": {
+				"varo": {
+					"generation": 0,
+					"experience": 0
+				},
+				"bell": {
+					"generation": 0,
+					"experience": 0
+				},
+				"sanni": {
+					"generation": 0,
+					"experience": 0
+				}
+			},
+			"terror": null
+		},
+		"moments": [],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Embers are no use on the floor. The soldiers in the yard look as if they could use one each.",
+				"tone": "calm"
+			},
+			{
+				"id": 2,
+				"text": "Someone has put a brazier beside you, to keep the embers off the rug. Nobody asks where they come from.",
+				"tone": "calm"
+			},
+			{
+				"id": 3,
+				"text": "There are enough soldiers now that some could be lost on the way to a quarry.",
+				"tone": "calm"
+			},
+			{
+				"id": 4,
+				"text": "The iron arrives by cart. The soldiers have written instead. Two of them are engaged.",
+				"tone": "calm"
+			},
+			{
+				"id": 5,
+				"text": "You unlock the old workshop yourself. The key was in your pocket. It has always been in your pocket.",
+				"tone": "calm"
+			},
+			{
+				"id": 6,
+				"text": "The first in sixty years. The Varo made swords for you once. They have come to return one.",
+				"tone": "warning"
+			},
+			{
+				"id": 7,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			}
+		],
+		"nextMessageId": 8
+	}
+}

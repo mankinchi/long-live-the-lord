@@ -329,3 +329,40 @@ export const drawSplatter = (plane: Plane, [x, y]: Point, reach: number, seed: n
 		});
 	}
 };
+
+// the courtyard in front of the hall
+export const drawTerrace = (plane: Plane, tone: number, seed: number) => {
+	const random = createRandom(seed);
+	const floor: Point[] = [
+		[884, 612],
+		[1012, 592],
+		[1300, 593],
+		[1346, 640],
+		[1110, 652],
+		[862, 650],
+	];
+	const wall: Point[] = [
+		[862, 650],
+		[1110, 652],
+		[1346, 640],
+		[1340, 672],
+		[1106, 688],
+		[868, 682],
+	];
+	coverPaper(plane, floor);
+	coverPaper(plane, wall);
+	drawWash(plane, floor, { alpha: 0.07 * tone, wetness: 0.4, seed, roughness: 3 });
+	drawWash(plane, wall, { alpha: 0.42 * tone, wetness: 0.3, seed: seed + 1, roughness: 5 });
+
+	drawStroke(plane.ink, [wall[0]!, wall[1]!, wall[2]!], { width: 5, alpha: 0.9 * tone, seed: seed + 2, dryness: 0.5 });
+	for (let stone = 0; stone < 34; stone++) {
+		const along = random();
+		const x = 868 + along * 470;
+		const y = 658 + random() * 22 - Math.max(0, along - 0.5) * 20;
+		drawStroke(plane.ink, createCurve([x, y], [x + 7, y - 2], [x + 10 + random() * 14, y + 1], 5), {
+			width: 1.4 + random() * 1.6,
+			alpha: 0.75 * tone,
+			seed: seed + 10 + stone,
+		});
+	}
+};

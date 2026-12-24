@@ -7,6 +7,10 @@
 - Only the cloth of a banner sways; its pole stays still.
 - Scenes are painted by our own WebGL2 shaders and canvas brushwork, once at load. Only small parts move after that.
 - The UI uses the same ink style: brushed frames, lines, meters and lettering on paper, drawn with the same brush code as the scenes.
+- Choosing a panel moves the view to that panel's part of the castle. Choosing it again returns to the whole castle.
+- The hall, barracks and workshop have a painting of their own, which bleeds in once the view is close.
+- Every action, choice in a moment and resource has an ink icon.
+- Small ink figures act out what the chosen part of the castle is doing. The whole castle shows none. They are redrawn about 12 times a second, like hand-drawn animation.
 - Fights and ascension get an in-game ink animation if time allows. They must work without it.
 - ComfyUI on Tri's Main PC may make reference images (`image-generation` skill in `/home/node/work`).
 

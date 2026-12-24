@@ -53,7 +53,7 @@ const samplePath = (path: Point[]): Sample[] => {
 
 const pressAndLift = (amount: number) => Math.min(1, 0.45 + amount * 5) * (1 - 0.7 * Math.max(0, (amount - 0.3) / 0.7) ** 2);
 
-type StrokeOptions = {
+export type StrokeOptions = {
 	width: number;
 	alpha: number;
 	seed: number;

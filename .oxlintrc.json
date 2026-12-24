@@ -1,6 +1,6 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+	"plugins": ["typescript", "unicorn", "oxc", "import", "vitest", "react"],
 	"categories": {
 		"correctness": "error",
 		"suspicious": "error"
@@ -9,5 +9,16 @@
 		"browser": true,
 		"node": true
 	},
-	"ignorePatterns": ["dist/"]
+	"ignorePatterns": ["dist/"],
+	"rules": {
+		"import/no-unassigned-import": [
+			"error",
+			{
+				"allow": ["**/*.css"]
+			}
+		],
+		"react/rules-of-hooks": "error",
+		"react/exhaustive-deps": "error",
+		"react/react-in-jsx-scope": "off"
+	}
 }
