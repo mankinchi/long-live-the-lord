@@ -1,0 +1,25 @@
+{
+	"name": "long-live-the-lord",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"typecheck": "tsc --noEmit",
+		"lint": "oxlint --deny-warnings",
+		"format": "oxfmt .",
+		"format:check": "oxfmt --check .",
+		"test": "vitest run",
+		"check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm build"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"oxfmt": "^0.84.0",
+		"oxlint": "^1.99.0",
+		"playwright": "1.63.0",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	},
+	"packageManager": "pnpm@10.18.0"
+}

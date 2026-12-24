@@ -1,6 +1,7 @@
 # Game
 
 ## Rules
+
 - PC only. No phone layout.
 - About 6-8 hours to the ending, over several sittings.
 - An active game kept open, short and focused. Being away earns a little; it never requires waiting hours.
@@ -16,8 +17,10 @@
 - Each system arrives as an earlier one winds down.
 
 ## Decisions
+
 - **PC only (2026-12-24).** Tri dropped the phone version because the game runs over several long sittings.
 - **Original world and characters.** The Dark Queen of Mortholme was the spark only; copy none of its names, characters, story or look.
 
 ## Open questions
+
 - Exact numbers and content are the agents' to decide, in `spoilers/`, checked by simulated players who can finish and never stall.
