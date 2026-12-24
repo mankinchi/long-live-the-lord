@@ -9,6 +9,8 @@
 - The UI uses the same ink style: brushed frames, lines, meters and lettering on paper, drawn with the same brush code as the scenes.
 - Choosing a panel moves the view to that panel's part of the castle. Choosing it again returns to the whole castle.
 - Moving takes under a second. What is there fades out as the view starts to move, and the next scene is finished when it stops.
+- Power, suspicion and resources sit in a slim strip across the top. The sheet on the left belongs to the chosen area.
+- The lord is in the barracks when his soldiers drill him.
 - News appears at the top of the scene. The bottom is left to the painting.
 - Hovering never puts ink behind words.
 - Digits are never mistaken for one another.

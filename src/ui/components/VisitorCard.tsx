@@ -12,5 +12,9 @@ export const VisitorCard = ({ visitor }: { visitor: VisitorView }) => (
 		</div>
 		<p className="mb-2 text-base leading-6 text-faded">{visitor.detail}</p>
 		<InkMeter label="The climb" level={visitor.progress} tone="vermilion" />
+		<div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-4">
+			<span className="text-base">How close to killing you</span>
+			<InkMeter label="How close to killing you" level={visitor.closeness} limit={visitor.reach} />
+		</div>
 	</section>
 );

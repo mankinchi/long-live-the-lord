@@ -1,15 +1,19 @@
 import type { MessageView } from "#/engine/view.ts";
 
-const FADES = ["", "opacity-65", "opacity-40"];
+const MOST_SHOWN = 3;
 const TONES: Record<MessageView["tone"], string> = { calm: "", warning: "font-bold", grave: "font-bold text-vermilion" };
 
-export const MessageLog = ({ messages }: { messages: MessageView[] }) => (
-	<ol className="flex flex-col gap-1 text-lg leading-7">
+// each line fades by itself some seconds after it appears
+export const MessageLog = ({ messages, isPaused }: { messages: MessageView[]; isPaused: boolean }) => (
+	<ol className="flex flex-col items-start gap-1 text-lg leading-7">
 		{messages
-			.slice(-FADES.length)
+			.slice(-MOST_SHOWN)
 			.toReversed()
-			.map(({ id, text, tone }, age) => (
-				<li key={id} className={`${FADES[age]} ${TONES[tone]} transition-opacity duration-700 ${age === 0 ? "animate-soak" : ""}`}>
+			.map(({ id, text, tone }) => (
+				<li
+					key={id}
+					className={`animate-linger ${isPaused ? "paused" : ""} rounded-sm bg-paper/85 px-3 shadow-lg shadow-paper/80 ${TONES[tone]}`}
+				>
 					{text}
 				</li>
 			))}

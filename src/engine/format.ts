@@ -23,6 +23,9 @@ const formatPositive = (amount: Decimal, extraDecimals: number) => {
 export const formatAmount = (amount: Decimal, extraDecimals = 0) =>
 	amount.lt(0) ? `-${formatPositive(amount.neg(), extraDecimals)}` : formatPositive(amount, extraDecimals);
 
+// a large number object is a hair off a whole number, so this rounds
+export const formatPower = (power: Decimal) => Math.round(power.toNumber()).toLocaleString("en-US");
+
 export const formatDuration = (seconds: number) => {
 	const wholeSeconds = Math.ceil(seconds);
 	if (wholeSeconds < 60) return `${wholeSeconds} s`;
@@ -33,12 +36,16 @@ const formatGainValue = (value: Decimal, unit: GainView["unit"], extraDecimals: 
 	switch (unit) {
 		// the label says it is a rate
 		case "amount":
-		case "perSecond":
 			return formatAmount(value, extraDecimals);
+		// small rates are multiplied by many people, so a second decimal shows
+		case "perSecond":
+			return formatAmount(value, extraDecimals + (value.lt(10) ? 1 : 0));
+		case "power":
+			return formatPower(value);
 		case "percent":
-			return `${formatAmount(value, extraDecimals)}%`;
+			return `${Number(value.toNumber().toFixed((value.lt(10) ? 1 : 0) + extraDecimals))}%`;
 		case "seconds":
-			return formatDuration(value.toNumber());
+			return extraDecimals > 0 && value.lt(60) ? `${floorTo(value.toNumber(), extraDecimals)} s` : formatDuration(value.toNumber());
 	}
 };
 

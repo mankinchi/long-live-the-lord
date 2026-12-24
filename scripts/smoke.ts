@@ -41,12 +41,23 @@ try {
 		await secondTab.getByText("already open in another tab").waitFor({ timeout: 10_000 });
 		const secondTabGames = await secondTab.locator("section").count();
 
-		return { clicks, moments, savedLength, panels, panelsAfterReload, secondTabGames };
+		// a window wider than 16:9 crops the castle, and nothing may scroll the page to show the rest
+		await secondTab.close();
+		await page.setViewportSize({ width: 1920, height: 950 });
+		const scrolledBy = await page.evaluate(() => {
+			const cards = [...document.querySelectorAll("section button")];
+			cards.at(-1)?.scrollIntoView({ block: "center" });
+			document.querySelector("main canvas")?.scrollIntoView({ block: "end" });
+			return -Math.min(0, document.querySelector("header")!.getBoundingClientRect().top);
+		});
+
+		return { scrolledBy, clicks, moments, savedLength, panels, panelsAfterReload, secondTabGames };
 	};
 
 	const result = await Promise.race([play(), watchForErrors(page)]);
 	console.log(result);
-	if (result.savedLength === 0 || result.panels !== result.panelsAfterReload || result.secondTabGames > 0) process.exitCode = 1;
+	if (result.savedLength === 0 || result.panels !== result.panelsAfterReload || result.secondTabGames > 0 || result.scrolledBy > 0)
+		process.exitCode = 1;
 } finally {
 	await browser.close();
 }

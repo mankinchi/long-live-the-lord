@@ -1,0 +1,147 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 3,
+		"random": 4016473609,
+		"pending": 0,
+		"run": {
+			"seconds": 299.99999999999153,
+			"stock": { "embers": 138.2640000000026, "soldiers": 16, "iron": 11, "moonwort": 0, "paper": 0, "blade": 2, "tonic": 0, "map": 0 },
+			"gathered": 7360.279999999903,
+			"shed": 8512.369599999956,
+			"peakShed": 8512.369599999956,
+			"trained": 10,
+			"levels": { "slouch": 1, "brazier": 7, "stance": 1, "secondForm": 1, "whetstone": 1, "directions": 1, "workshopDoor": 1 },
+			"rooms": {},
+			"officers": {},
+			"law": null,
+			"journey": null,
+			"lastRoadId": "quarry",
+			"craft": null,
+			"visitor": { "familyId": "sanni", "generation": 2, "gifts": [], "remaining": 240.2000000000034, "duration": 300 },
+			"fights": 0,
+			"bestCloseness": 0,
+			"suspicion": 0.0034509063412215386,
+			"rests": {},
+			"uses": { "road:quarry": 4, "make:blade": 2 },
+			"unlocks": {
+				"barracks": 0,
+				"end": 0,
+				"sabotage": 0,
+				"roads": 152.99999999999986,
+				"workshop": 192.99999999999758,
+				"material:iron": 192.99999999999758,
+				"stair": 240.1999999999949,
+				"suspicion": 240.3999999999949,
+				"family:sanni": 240.3999999999949
+			},
+			"purse": 0
+		},
+		"legacy": {
+			"seconds": 3494.7999999990125,
+			"resets": 1,
+			"lessons": 0,
+			"levels": { "deepBreath": 1, "oldFaces": 1, "forms": 1, "plainFace": 1, "floorboards": 1, "generosity": 1 },
+			"families": {
+				"varo": { "generation": 3, "experience": 12.872201733497251, "spared": 0 },
+				"bell": { "generation": 3, "experience": 16.088443569309934, "spared": 0 },
+				"sanni": { "generation": 2, "experience": 9.819354729200047, "spared": 0 }
+			},
+			"terror": "weather",
+			"scenes": { "goose": 1, "wedding": 1, "hill": 1 },
+			"announced": {
+				"barracks": 1,
+				"sabotage": 1,
+				"roads": 1,
+				"workshop": 1,
+				"stair": 1,
+				"suspicion": 1,
+				"family:bell": 1,
+				"monastery": 1,
+				"court": 1,
+				"family:sanni": 1,
+				"habits": 1,
+				"material:moonwort": 1,
+				"appearances": 1,
+				"village": 1,
+				"material:paper": 1,
+				"laws": 1,
+				"border": 1,
+				"slip": 1
+			}
+		},
+		"moments": [],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Half of your power went with the first ember. The next takes a third of what's left, and the one after that a quarter. They get smaller as there gets to be less of you.",
+				"tone": "calm"
+			},
+			{ "id": 2, "text": "The party is back from the quarry with a cart of iron. One stayed behind. He has met a potter.", "tone": "calm" },
+			{
+				"id": 3,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{ "id": 4, "text": "Kesh Varo came for you. Broken: the barracks, the kitchens.", "tone": "grave" },
+			{
+				"id": 5,
+				"text": "Moonwort, in wet sacks. The ones who stayed say the bells still ring underwater, and somebody ought to listen.",
+				"tone": "calm"
+			},
+			{ "id": 6, "text": "Omu has drawn up a timetable. You are to sigh twice a second, with a break for lunch.", "tone": "calm" },
+			{ "id": 7, "text": "Ruda salutes so hard that her hat comes off. She has recruited the man who caught it.", "tone": "calm" },
+			{
+				"id": 8,
+				"text": "Wen Tal has counted the soldiers, the sacks and the stairs. There are a thousand and one stairs. He is not happy about it.",
+				"tone": "calm"
+			},
+			{ "id": 9, "text": "Sister Number 41 came for you. Broken: the gatehouse.", "tone": "grave" },
+			{ "id": 10, "text": "Ilo Sanni came for you. Broken: the barracks, the armoury.", "tone": "grave" },
+			{
+				"id": 11,
+				"text": "The visitor drinks the tonic, makes the face, and climbs the next hundred steps without stopping.",
+				"tone": "calm"
+			},
+			{ "id": 12, "text": "Odai Varo came for you. Broken: the gatehouse, the treasury, the kitchens, the great hall.", "tone": "grave" },
+			{ "id": 13, "text": "Ishe sits in the corner and writes. When you look over, she turns the page, politely, away.", "tone": "calm" },
+			{
+				"id": 14,
+				"text": "Paper, pressed and tied with string. A note says two of your soldiers turned out to be very good at sitting quietly.",
+				"tone": "calm"
+			},
+			{ "id": 15, "text": "The visitor unfolds the map and says 'how lucky'. You have been called many things.", "tone": "calm" },
+			{
+				"id": 16,
+				"text": "Brother Number 42 came for you. Broken: the library, the great hall, the treasury, the armoury.",
+				"tone": "grave"
+			},
+			{ "id": 17, "text": "The gates are propped open with a statue of you.", "tone": "calm" },
+			{
+				"id": 18,
+				"text": "The festival is cancelled. The realm trembles, contentedly. You have the duck sent to the orchard, to retire.",
+				"tone": "calm"
+			},
+			{
+				"id": 19,
+				"text": "Peha Sanni came for you. Broken: the library, the great hall, the treasury, the armoury, the barracks, the gatehouse.",
+				"tone": "grave"
+			},
+			{
+				"id": 20,
+				"text": "You roar from the balcony. A flock of geese changes its plans. The embers go back into your chest, warm and unwelcome.",
+				"tone": "calm"
+			},
+			{ "id": 21, "text": "The march went well. It was seen by three villages and a goat. The court is comforted.", "tone": "calm" },
+			{ "id": 22, "text": "The goose stays. It has been given a rank by mistake, and nobody dares correct it.", "tone": "calm" },
+			{ "id": 23, "text": "Sister Number 43 came for you. Broken: the library, the kitchens.", "tone": "grave" },
+			{ "id": 24, "text": "You send the present. It takes four horses. They have had to build the house around it.", "tone": "calm" },
+			{ "id": 25, "text": "Miru Varo came for you. Nothing was broken but a vase.", "tone": "grave" },
+			{ "id": 26, "text": "You sat on the hill until it was light. Your knees hurt. They have never done that before.", "tone": "calm" },
+			{ "id": 27, "text": "The party is back from the quarry with a cart of iron. One stayed behind. He has met a potter.", "tone": "calm" }
+		],
+		"nextMessageId": 28,
+		"awaySeconds": 0,
+		"momentTimes": [3084.7999999993854, 3194.7999999992853]
+	}
+}

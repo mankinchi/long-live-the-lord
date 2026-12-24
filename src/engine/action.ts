@@ -1,6 +1,6 @@
 import Decimal from "break_infinity.js";
 import type { Cost } from "#/engine/formulas.ts";
-import type { Game } from "#/engine/state.ts";
+import { copyForPreview, type Game } from "#/engine/state.ts";
 import type { ActivityView, BuyAmount, GainView, IconId, PlaceId, VisitorView } from "#/engine/view.ts";
 
 export const MOST_TIMES = 1000;
@@ -17,15 +17,18 @@ export type Action = {
 	group?: string;
 	costs?: Cost[];
 	// present on things bought in amounts; the price of the next one
-	getNextCost?: (game: Game) => Cost;
+	getNextCosts?: (game: Game) => Cost[];
+	// how many more there can be, for things bought in amounts
+	room?: number;
 	// present on clicking actions, which may be sent several clicks at once
 	isClick?: boolean;
-	// embers paid here return to the lord instead of leaving him
-	isReclaimed?: boolean;
 	owned?: number;
+	ownedLabel?: string;
 	limit?: number;
 	blockedReason?: string;
 	progress?: number;
+	secondsLeft?: number;
+	repeat?: { isOn: boolean; perform: (game: Game) => void };
 	measures?: Measure[];
 	perform: (game: Game) => void;
 };
@@ -37,6 +40,7 @@ export type Panel = {
 	place: PlaceId;
 	activity?: ActivityView;
 	visitor?: VisitorView;
+	isIdle?: boolean;
 	actions: Action[];
 };
 
@@ -44,41 +48,37 @@ export type Purchase = { times: number; costs: Cost[]; result: Game };
 
 export const canAfford = ({ run }: Game, { resourceId, amount }: Cost) => run.stock[resourceId] >= amount;
 
-const cloneForPreview = (game: Game): Game => structuredClone({ ...game, moments: [], messages: [] });
+const payCosts = ({ run }: Game, costs: Cost[]) => {
+	for (const { resourceId, amount } of costs) run.stock[resourceId] -= amount;
+};
 
-const planBulk = (game: Game, getNextCost: (game: Game) => Cost, perform: Action["perform"], amount: BuyAmount | number): Purchase => {
-	const result = cloneForPreview(game);
-	const { resourceId } = getNextCost(result);
-	let total = 0;
+// pays for the action and does it, once or for the amount asked; the price is worked out again for each one
+export const carryOut = (
+	game: Game,
+	{ costs = [], getNextCosts, room = MOST_TIMES, isClick, perform }: Action,
+	amount: BuyAmount | number,
+) => {
+	const most = getNextCosts ? Math.max(1, Math.min(room, amount === "max" ? MOST_TIMES : amount)) : 1;
+	const paid = new Map<Cost["resourceId"], number>();
 	let times = 0;
 
-	while (times < (amount === "max" ? MOST_TIMES : amount)) {
-		const next = getNextCost(result).amount;
-		if (amount === "max" && times > 0 && total + next > game.run.stock[resourceId]) break;
+	while (times < most) {
+		const next = getNextCosts ? getNextCosts(game) : costs;
+		if (amount === "max" && times > 0 && !next.every((cost) => canAfford(game, cost))) break;
 
-		total += next;
-		perform(result);
+		payCosts(game, next);
+		for (const cost of next) paid.set(cost.resourceId, (paid.get(cost.resourceId) ?? 0) + cost.amount);
+		perform(game);
 		times += 1;
 	}
-	return { times, costs: [{ resourceId, amount: total }], result };
+	if (isClick && amount !== "max") for (let click = 1; click < Math.min(amount, MOST_TIMES); click++) perform(game);
+	return { times, costs: [...paid].map(([resourceId, total]): Cost => ({ resourceId, amount: total })) };
 };
 
 // what taking the action comes to, whether or not the player can pay for it
 export const planAction = (game: Game, action: Action, amount: BuyAmount | number): Purchase => {
-	const { costs = [], getNextCost, isReclaimed, perform } = action;
-	if (getNextCost) return planBulk(game, getNextCost, perform, amount);
-
-	const result = cloneForPreview(game);
-	payCosts(result, costs, isReclaimed);
-	perform(result);
-	return { times: 1, costs, result };
-};
-
-export const payCosts = ({ run }: Game, costs: Cost[], isReclaimed = false) => {
-	for (const { resourceId, amount } of costs) {
-		run.stock[resourceId] -= amount;
-		if (isReclaimed && resourceId === "embers") run.shed = Math.max(0, run.shed - amount);
-	}
+	const result = copyForPreview(game);
+	return { ...carryOut(result, action, amount), result };
 };
 
 export const isAvailable = (game: Game, { blockedReason, progress }: Action, costs: Cost[]) =>

@@ -9,7 +9,7 @@
 ## Rules
 
 - Seven provinces. Three hold a family's home, three hold a material, one holds the persimmon orchard.
-- A garrison ties up soldiers and the power in them: held power is not shed until the garrison is dismissed or lost.
+- A garrison ties up soldiers: they knock no embers loose while they hold a province, and all come home at once when it is dismissed.
 - Losing a family's home ends that bloodline. It is announced in one line.
 - Rivals attack on a visible clock, each with one habit the player can learn:
   the Pale Regent writes first and attacks on the date given; the Mother of Crows takes the least guarded; the Emperor of Elsewhere is nine and attacks whoever was mentioned at breakfast.

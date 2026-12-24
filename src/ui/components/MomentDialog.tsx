@@ -6,7 +6,9 @@ import { useGameStore } from "#/ui/GameProvider.tsx";
 
 const SETTLE_MS = 400;
 
-export const MomentDialog = ({ moment }: { moment: MomentView }) => {
+type MomentDialogProps = { moment: MomentView; onChosen: () => void };
+
+export const MomentDialog = ({ moment, onChosen }: MomentDialogProps) => {
 	const store = useGameStore();
 	const [openedAt] = useState(() => performance.now());
 
@@ -14,6 +16,7 @@ export const MomentDialog = ({ moment }: { moment: MomentView }) => {
 		// a double-click on one moment must not answer the next
 		if (performance.now() - openedAt < SETTLE_MS) return;
 		store.act(choiceId);
+		onChosen();
 	};
 
 	return (

@@ -1,0 +1,113 @@
+{
+	"format": "long-live-the-lord",
+	"game": {
+		"version": 3,
+		"random": 3151602051,
+		"pending": 0,
+		"run": {
+			"seconds": 1367.0000000001737,
+			"stock": { "embers": 2579.9849999999165, "soldiers": 41, "iron": 10, "moonwort": 27, "paper": 0, "blade": 11, "tonic": 0, "map": 0 },
+			"gathered": 64645.10500000354,
+			"shed": 73064.3970000034,
+			"peakShed": 73064.3970000034,
+			"trained": 63,
+			"levels": {
+				"brazier": 10,
+				"slouch": 1,
+				"stance": 1,
+				"secondForm": 1,
+				"directions": 1,
+				"whetstone": 1,
+				"workshopDoor": 1,
+				"lunch": 1,
+				"thirdForm": 1,
+				"sleepIn": 1,
+				"sharpEye": 2
+			},
+			"rooms": { "barracks": 1, "kitchens": 1, "gatehouse": 1 },
+			"officers": { "omu": "present", "ruda": "present", "wenTal": "present" },
+			"law": null,
+			"journey": { "roadId": "quarry", "remaining": 2.6000000000000663, "duration": 28 },
+			"lastRoadId": "quarry",
+			"craft": null,
+			"visitor": { "familyId": "sanni", "generation": 0, "gifts": [], "remaining": 108.60000000001234, "duration": 349.6 },
+			"fights": 2,
+			"bestCloseness": 0.2772055874240133,
+			"suspicion": 0.20888093188026757,
+			"rests": {},
+			"uses": { "road:quarry": 16, "make:blade": 13, "leave:blade": 2, "stance:gentle": 2, "road:monastery": 3 },
+			"unlocks": {
+				"barracks": 25.199999999999942,
+				"sabotage": 185.19999999999803,
+				"roads": 260.3999999999938,
+				"workshop": 370.39999999998753,
+				"material:iron": 370.39999999998753,
+				"stair": 445.59999999998325,
+				"suspicion": 555.3999999999893,
+				"family:bell": 820.8000000000496,
+				"monastery": 930.8000000000746,
+				"court": 1005.8000000000917,
+				"family:sanni": 1201.000000000136,
+				"habits": 1311.000000000161
+			},
+			"purse": 0
+		},
+		"legacy": {
+			"seconds": 1367.0000000001737,
+			"resets": 0,
+			"lessons": 0,
+			"levels": {},
+			"families": {
+				"varo": { "generation": 1, "experience": 2.3316167622720396, "spared": 0 },
+				"bell": { "generation": 1, "experience": 2.196179035595663, "spared": 0 },
+				"sanni": { "generation": 0, "experience": 0, "spared": 0 }
+			},
+			"terror": null,
+			"scenes": {},
+			"announced": {
+				"barracks": 1,
+				"sabotage": 1,
+				"roads": 1,
+				"workshop": 1,
+				"stair": 1,
+				"suspicion": 1,
+				"family:bell": 1,
+				"monastery": 1,
+				"court": 1,
+				"family:sanni": 1,
+				"habits": 1
+			}
+		},
+		"moments": [],
+		"messages": [
+			{
+				"id": 1,
+				"text": "Half of your power went with the first ember. The next takes a third of what's left, and the one after that a quarter. They get smaller as there gets to be less of you.",
+				"tone": "calm"
+			},
+			{ "id": 2, "text": "The party is back from the quarry with a cart of iron. One stayed behind. He has met a potter.", "tone": "calm" },
+			{
+				"id": 3,
+				"text": "The visitor finds a sword at the third shrine, thanks the gods aloud, and leaves them a coin. You will get that coin later.",
+				"tone": "calm"
+			},
+			{ "id": 4, "text": "Kesh Varo came for you. Broken: the barracks, the kitchens.", "tone": "grave" },
+			{
+				"id": 5,
+				"text": "Moonwort, in wet sacks. The ones who stayed say the bells still ring underwater, and somebody ought to listen.",
+				"tone": "calm"
+			},
+			{ "id": 6, "text": "Omu has drawn up a timetable. You are to sigh twice a second, with a break for lunch.", "tone": "calm" },
+			{ "id": 7, "text": "Ruda salutes so hard that her hat comes off. She has recruited the man who caught it.", "tone": "calm" },
+			{
+				"id": 8,
+				"text": "Wen Tal has counted the soldiers, the sacks and the stairs. There are a thousand and one stairs. He is not happy about it.",
+				"tone": "calm"
+			},
+			{ "id": 9, "text": "Sister Number 41 came for you. Broken: the gatehouse.", "tone": "grave" }
+		],
+		"nextMessageId": 10,
+		"awaySeconds": 0,
+		"momentTimes": [1201.000000000136, 1311.000000000161]
+	}
+}

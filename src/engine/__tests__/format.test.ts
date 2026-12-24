@@ -1,6 +1,6 @@
 import Decimal from "break_infinity.js";
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatDuration, formatGain } from "#/engine/format.ts";
+import { formatAmount, formatDuration, formatGain, formatPower } from "#/engine/format.ts";
 
 describe("formatAmount", () => {
 	it("returns one decimal rounded down below ten, without a trailing zero", () => {
@@ -94,5 +94,32 @@ describe("formatGain", () => {
 			before: "1 min 15 s",
 			after: "50 s",
 		});
+	});
+
+	it("returns percentages rounded to the nearest whole one from ten up, and to a tenth below", () => {
+		expect.hasAssertions();
+
+		expect(formatGain({ label: "label-1", unit: "percent", from: new Decimal(9.6), to: new Decimal(11.6) })).toStrictEqual({
+			before: "9.6%",
+			after: "12%",
+		});
+	});
+
+	it("returns part seconds for two short times that round to the same second", () => {
+		expect.hasAssertions();
+
+		expect(formatGain({ label: "label-1", unit: "seconds", from: new Decimal(3.9), to: new Decimal(3.2) })).toStrictEqual({
+			before: "3.9 s",
+			after: "3.2 s",
+		});
+	});
+});
+
+describe("formatPower", () => {
+	it("returns every digit of a number that a large number object holds a hair too low", () => {
+		expect.hasAssertions();
+
+		expect(formatPower(new Decimal(999_999_975_000))).toBe("999,999,975,000");
+		expect(formatPower(new Decimal(999_999_999_900))).toBe("999,999,999,900");
 	});
 });

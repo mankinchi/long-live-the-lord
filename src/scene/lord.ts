@@ -7,7 +7,7 @@ type LordOptions = {
 	// the seat when bored, otherwise the ground
 	at: Point;
 	height: number;
-	pose: "bored" | "pacing" | "fighting";
+	pose: "bored" | "drilled" | "pacing" | "fighting";
 	time: number;
 	seed: number;
 	// 1 faces right, -1 faces left
@@ -32,6 +32,20 @@ const getBody = (pose: LordOptions["pose"], breath: number, stride: number, blow
 				{ shoulder: [0.24, 0.5], elbow: [0.56, 0.17], hand: [0.4, 0.62 + breath] },
 			],
 			spread: 0.64,
+		};
+	}
+	if (pose === "drilled") {
+		// one hand on the hip, the other in front of a yawn
+		return {
+			chest: [0.02, 0.68 + breath],
+			hem: [0, 0.02],
+			head: [0.1, 0.87 + breath],
+			tilt: 0.42,
+			arms: [
+				{ shoulder: [-0.12, 0.68], elbow: [-0.36, 0.52], hand: [-0.13, 0.4] },
+				{ shoulder: [0.16, 0.68], elbow: [0.38, 0.56], hand: [0.2, 0.78 + breath] },
+			],
+			spread: 0.44,
 		};
 	}
 	if (pose === "pacing") {
@@ -249,7 +263,7 @@ export const drawLord = (context: CanvasRenderingContext2D, { at, height, pose, 
 			context,
 			eye,
 			size * 0.05,
-			size * (isBlinking ? 0.006 : pose === "bored" ? 0.02 : 0.034),
+			size * (isBlinking ? 0.006 : pose === "bored" || pose === "drilled" ? 0.02 : 0.034),
 			headTilt + side * 0.3,
 			[214, 44, 24],
 		);

@@ -1,4 +1,4 @@
-import type { ResourceId } from "#/content/resources.ts";
+import type { MaterialId } from "#/content/resources.ts";
 import type { Effect } from "#/engine/effects.ts";
 import type { IconId } from "#/engine/view.ts";
 
@@ -8,70 +8,70 @@ export type Officer = {
 	id: OfficerId;
 	icon: IconId;
 	name: string;
-	appoint: string;
+	post: string;
 	detail: string;
 	effect: string;
 	cost: number;
-	appearsAtShed: number;
 	// suspicion added per second while present
 	notices: number;
 	arrival: string;
 	effects: Effect[];
 };
 
-export const WEN_TAL_KEEPS = 20;
+export const OMU_SIGHS_PER_SECOND = 4;
+export const RUDA_TRAINS_EVERY_SECONDS = 5;
+// however often it is repeated, a show keeps this share of its effect
+export const LEAST_CALM = 0.1;
+export const LEAVE_SECONDS = 240;
 
+// appointed in this order
 export const OFFICERS: Officer[] = [
 	{
 		id: "omu",
 		icon: "hourglass",
-		name: "Omu, steward",
-		appoint: "Let Omu run your day",
-		detail: "Your steward, older than some of the hills. He has noticed the sighing and would like to put it on a schedule.",
-		effect: "Sighs for you, all day long",
-		cost: 700,
-		appearsAtShed: 500,
-		notices: 0.000_012,
-		arrival: "Omu has drawn up a timetable. You are to sigh twice a second, with a break for lunch.",
+		name: "Omu",
+		post: "steward",
+		detail: "Older than some of the hills. Omu has noticed the sighing, and has drawn up a timetable for it.",
+		effect: `Omu has you sigh ${OMU_SIGHS_PER_SECOND} times a second, without you having to think about it`,
+		cost: 3500,
+		notices: 0.000_008,
+		arrival: "Omu's timetable starts today. You are to sigh all morning, with a break for lunch, and then sigh all afternoon.",
 		effects: [],
 	},
 	{
 		id: "ruda",
-		icon: "helmet",
-		name: "Ruda, captain",
-		appoint: "Give Ruda the recruiting",
-		detail: "Your captain. Takes every order exactly as spoken. You once told her to break a leg. She asked whose.",
-		effect: "Trains soldiers with embers that would have drifted home. What's in the brazier stays yours",
-		cost: 2400,
-		appearsAtShed: 1800,
-		notices: 0.000_014,
-		arrival: "Ruda salutes so hard that her hat comes off. She has recruited the man who caught it.",
+		icon: "namePlaque",
+		name: "Ruda",
+		post: "captain",
+		detail: "Takes every order exactly as spoken. You once told Ruda to break a leg, and Ruda asked whose.",
+		effect: `Ruda trains a soldier every ${RUDA_TRAINS_EVERY_SECONDS} seconds, for nothing, while there are empty beds`,
+		cost: 28_000,
+		notices: 0.000_008,
+		arrival: "Ruda saluted so hard that a button came off. The button has been recruited too.",
 		effects: [],
 	},
 	{
 		id: "wenTal",
 		icon: "abacus",
-		name: "Wen Tal, quartermaster",
-		appoint: "Hand Wen Tal the road ledger",
-		detail: "Your quartermaster. Counts everything. Has mentioned, in passing, that the number of swords is odd. Not odd as in unusual.",
-		effect: `Sends another party down the same road as soon as one gets back, while at least ${WEN_TAL_KEEPS} soldiers stay in the yard`,
-		cost: 6500,
-		appearsAtShed: 5000,
-		notices: 0.000_016,
-		arrival: "Wen Tal has counted the soldiers, the sacks and the stairs. There are a thousand and one stairs. He is not happy about it.",
-		effects: [],
+		name: "Wen Tal",
+		post: "quartermaster",
+		detail: "Counts everything. Has counted the steps of the stair, twice, and is not happy with the answer.",
+		effect: "Wen Tal packs the carts, so every party brings home 1.5 times as much",
+		cost: 110_000,
+		notices: 0.000_008,
+		arrival: "Wen Tal has counted the soldiers, the sacks and the steps. There are a thousand and one steps. Somebody will hear about it.",
+		effects: [{ stat: "roadYield", multiply: 1.5 }],
 	},
 	{
 		id: "ishe",
 		icon: "book",
-		name: "Ishe, chronicler",
-		appoint: "Let Ishe write it down",
-		detail: "Your chronicler. Writes the official history. Reads you the parts where you were taller.",
-		effect: "Her honest account of each fight gets out, and families learn twice as much from it",
-		cost: 16000,
-		appearsAtShed: 12000,
-		notices: 0.000_026,
-		arrival: "Ishe sits in the corner and writes. When you look over, she turns the page, politely, away.",
+		name: "Ishe",
+		post: "chronicler",
+		detail: "Writes the official history, and reads you the parts where you were taller.",
+		effect: "Ishe writes down whatever you show a visitor, so their family learns twice as much from it, and never forgets it",
+		cost: 450_000,
+		notices: 0.000_015,
+		arrival: "Ishe sits in the corner and writes. When you look over, Ishe politely turns the page away.",
 		effects: [{ stat: "familyMemory", multiply: 2 }],
 	},
 ];
@@ -81,65 +81,60 @@ export type Law = {
 	icon: IconId;
 	title: string;
 	detail: string;
-	// what it does beyond its numbers, and the unlock it speaks of
-	note?: { text: string; needs?: string };
+	// what it does beyond its numbers
+	note?: string;
 	paper: number;
 	enacted: string;
 	effects: Effect[];
-	forbids?: "sighing" | "recruiting";
-	extraGifts?: number;
+	forbidsSighing?: boolean;
 };
 
 export const LAWS: Law[] = [
 	{
 		id: "idleDays",
 		icon: "hammock",
-		title: "Edict of Idle Days",
-		detail: "Nobody shall work on the day after a day.",
-		paper: 5,
-		enacted: "The Edict of Idle Days is read aloud. There is a long pause while people work out when to begin.",
+		title: "Law of Idle Days",
+		detail: "Nobody has to work, except at hitting you.",
+		paper: 8,
+		enacted: "The Law of Idle Days was read out. There was a long pause while people worked out when to begin.",
 		effects: [
-			{ stat: "soldierYield", multiply: 1.6 },
+			{ stat: "soldierYield", multiply: 1.4 },
 			{ stat: "roadTime", multiply: 1.4 },
 		],
-		forbids: "recruiting",
-		note: { text: "Ruda stops recruiting", needs: "officer:ruda" },
 	},
 	{
 		id: "openGates",
 		icon: "gate",
-		title: "Edict of Open Gates",
-		detail: "All callers shall be admitted, including those who have said why they are coming.",
-		paper: 6,
-		enacted: "The gates are propped open with a statue of you.",
+		title: "Law of Open Gates",
+		detail: "Anyone who wants to come up the stair may, even if they have said why.",
+		paper: 8,
+		enacted: "The gates have been propped open with a statue of you.",
 		effects: [
-			{ stat: "visitorTime", multiply: 0.7 },
-			{ stat: "suspicionGrowth", multiply: 1.3 },
+			{ stat: "visitorTime", multiply: 0.65 },
+			{ stat: "suspicionGrowth", multiply: 1.2 },
 		],
-		extraGifts: 1,
-		note: { text: "Each visitor can pick up one more of everything you leave" },
 	},
 	{
 		id: "silence",
 		icon: "hush",
-		title: "Edict of Silence",
-		detail: "No person shall sigh, mutter or remark within the walls. You had forgotten that you are a person.",
-		paper: 6,
-		enacted: "The castle goes quiet. Somewhere a servant is holding in a sneeze for the good of the realm.",
-		effects: [{ stat: "suspicionGrowth", multiply: 0.85 }],
-		forbids: "sighing",
-		note: { text: "Nobody may sigh, and that includes you" },
+		title: "Law of Silence",
+		detail: "Nobody inside the walls may hum, mutter or sigh. You had forgotten that you live inside the walls.",
+		paper: 8,
+		enacted: "The castle has gone quiet. Somewhere a servant is holding in a sneeze for the good of the realm.",
+		effects: [{ stat: "suspicionGrowth", multiply: 0.75 }],
+		forbidsSighing: true,
+		note: "Nobody may sigh, and that includes you",
 	},
 	{
 		id: "gleaning",
 		icon: "sack",
-		title: "Edict of Gleaning",
-		detail: "What is found on the road belongs to the road's owner. That is also you.",
-		paper: 5,
-		enacted: "The parties take bigger sacks. The recruits ask for bigger wages to carry them.",
+		title: "Law of Finders",
+		detail: "Whatever is lying in the road belongs to you. The soldiers spend half their time looking.",
+		paper: 8,
+		enacted: "The parties have started taking bigger sacks.",
 		effects: [
 			{ stat: "roadYield", multiply: 2 },
-			{ stat: "soldierCost", multiply: 1.25 },
+			{ stat: "soldierYield", multiply: 0.85 },
 		],
 	},
 ];
@@ -152,7 +147,7 @@ export type Appearance = {
 	calm: number;
 	fade: number;
 	restSeconds: number;
-	cost: { resourceId: Exclude<ResourceId, "embers">; amount: number } | { emberSeconds: number };
+	cost: { resourceId: MaterialId; amount: number } | { emberSeconds: number };
 	message: string;
 };
 
@@ -162,43 +157,43 @@ export const APPEARANCES: Appearance[] = [
 		icon: "demonMask",
 		title: "Roar from the balcony",
 		detail: "No words. Words invite questions.",
-		calm: 0.07,
-		fade: 0.8,
-		restSeconds: 150,
+		calm: 0.06,
+		fade: 0.75,
+		restSeconds: 120,
 		cost: { emberSeconds: 25 },
-		message: "You roar from the balcony. A flock of geese changes its plans. The embers go back into your chest, warm and unwelcome.",
+		message: "You roared from the balcony. A flock of geese changed its plans.",
 	},
 	{
 		id: "sharpen",
-		icon: "spoon",
+		icon: "whetstone",
 		title: "Be seen sharpening something",
-		detail: "It doesn't matter what. Hold eye contact.",
-		calm: 0.055,
-		fade: 0.8,
+		detail: "It doesn't matter what. Keep looking at them while you do it.",
+		calm: 0.05,
+		fade: 0.75,
 		restSeconds: 90,
-		cost: { resourceId: "iron", amount: 5 },
+		cost: { resourceId: "iron", amount: 15 },
 		message:
-			"You sharpen a spoon for an hour, staring at the ambassador. He describes it that evening as the most frightening hour of his life.",
+			"You sharpened a spoon for an hour, staring at the ambassador, who described it that evening as the most frightening hour of their life.",
 	},
 	{
 		id: "festival",
 		icon: "lantern",
-		title: "Cancel the spring festival",
-		detail: "You were looking forward to it. There was going to be a duck race.",
-		calm: 0.11,
-		fade: 0.7,
-		restSeconds: 200,
-		cost: { resourceId: "paper", amount: 4 },
-		message: "The festival is cancelled. The realm trembles, contentedly. You have the duck sent to the orchard, to retire.",
+		title: "Cancel a festival",
+		detail: "Put up notices. You had been looking forward to the duck race.",
+		calm: 0.08,
+		fade: 0.75,
+		restSeconds: 180,
+		cost: { resourceId: "paper", amount: 15 },
+		message: "The spring festival is cancelled. The realm trembles, contentedly. You have had the duck sent to live in the orchard.",
 	},
 ];
 
 export const SLIP = {
 	id: "slip",
 	icon: "droplet" as const,
-	title: "Let something slip",
-	detail: "Yawn during your own anthem. Thank a servant by name. When suspicion is full, this ends, and you start again knowing more.",
-	suspicion: 0.12,
-	restSeconds: 15,
-	message: "You hold the door for someone. The corridor falls silent. By evening it is all anyone is talking about.",
+	title: "Stop hiding it for a moment",
+	detail: "Yawn during your own anthem. Thank a servant by name.",
+	suspicion: 0.2,
+	restSeconds: 10,
+	message: "You held a door open for someone. The corridor went silent. By evening it was all that anyone was talking about.",
 };

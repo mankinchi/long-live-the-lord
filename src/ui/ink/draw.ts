@@ -35,19 +35,8 @@ const wearInk = (context: CanvasRenderingContext2D, width: number, height: numbe
 
 const getUnevenPressure = (amount: number) => 1.1 - Math.sin(amount * Math.PI) * 0.4;
 
-export const drawSheet: DrawInk = (context, width, height) => {
-	const edge = 14;
-	const torn = roughenOutline(
-		[
-			[-20, -20],
-			[width - edge, -20],
-			[width - edge * 1.6, height * 0.45],
-			[width - edge * 0.8, height + 20],
-			[-20, height + 20],
-		],
-		7,
-		11,
-	);
+const drawTornPaper = (context: CanvasRenderingContext2D, outline: Point[], width: number, height: number) => {
+	const torn = roughenOutline(outline, 6, 11);
 
 	context.save();
 	context.shadowColor = "rgba(27,26,28,0.28)";
@@ -61,7 +50,7 @@ export const drawSheet: DrawInk = (context, width, height) => {
 	context.save();
 	tracePolygon(context, torn);
 	context.clip();
-	for (let fibre = 0; fibre < height / 9; fibre++) {
+	for (let fibre = 0; fibre < (width * height) / 5600; fibre++) {
 		const x = getNoise(31, fibre * 7.3) * width;
 		const y = getNoise(32, fibre * 5.1) * height;
 		const length = 20 + getNoise(33, fibre * 3.7) * 60;
@@ -75,8 +64,38 @@ export const drawSheet: DrawInk = (context, width, height) => {
 	context.restore();
 };
 
+// torn along the right side only
+export const drawSheet: DrawInk = (context, width, height) =>
+	drawTornPaper(
+		context,
+		[
+			[-20, -20],
+			[width - 14, -20],
+			[width - 22, height * 0.45],
+			[width - 11, height + 20],
+			[-20, height + 20],
+		],
+		width,
+		height,
+	);
+
+// torn along the bottom only
+export const drawStrip: DrawInk = (context, width, height) =>
+	drawTornPaper(
+		context,
+		[
+			[-20, -20],
+			[width + 20, -20],
+			[width + 20, height - 9],
+			[width * 0.4, height - 14],
+			[-20, height - 8],
+		],
+		width,
+		height,
+	);
+
 export const createCardDrawing =
-	(seed: number, tone: "bold" | "plain" | "faint"): DrawInk =>
+	(seed: number, tone: "bold" | "plain" | "faint", colour: Rgb = INK): DrawInk =>
 	(context, width, height) => {
 		const inset = 5;
 		const alpha = tone === "faint" ? 0.3 : 0.88;
@@ -109,6 +128,7 @@ export const createCardDrawing =
 				alpha,
 				seed: seed + index * 7,
 				dryness: 0.5,
+				colour,
 				getPressure: getUnevenPressure,
 			});
 		}
@@ -142,13 +162,10 @@ export const createRuleDrawing =
 		wearInk(context, width, height);
 	};
 
-export const drawDot: DrawInk = (context, width, height) => {
-	drawDab(context, [width / 2, height / 2], {
-		width: width * 0.8,
-		height: height * 0.8,
-		angle: 0.4,
-		alpha: 0.95,
-		seed: 6,
-		colour: VERMILION,
-	});
-};
+const createDotDrawing =
+	(colour: Rgb): DrawInk =>
+	(context, width, height) =>
+		drawDab(context, [width / 2, height / 2], { width: width * 0.8, height: height * 0.8, angle: 0.4, alpha: 0.95, seed: 6, colour });
+
+export const drawRedDot = createDotDrawing(VERMILION);
+export const drawInkDot = createDotDrawing(INK);

@@ -2,34 +2,50 @@
 
 ## What it does
 
-- Families. Decide: which flaw to cultivate for whoever is climbing now. The first arrives at 12-16 minutes, a new family with each of the first three fights.
-- Gifts. Decide: which of three to make in time, and how much help is worth the suspicion. Arrive with the first visitor.
-- Fights. Decide what the fight is for: calm, broken rooms, or a stronger visitor next time. About every six minutes at first, down to four and a half.
-- Rooms. Read the damage and lean into what it gives.
-- Interesting because the same visitor is worth different things: calm the court, or wreck the kitchens.
+- Families. Decide: how to get this one closer, which means something different for each. The first arrives at 7-9 minutes, a new family with each of the first three fights.
+- Fights. Decide what the fight is for: calm, what it leaves behind, or a stronger family.
+- Interesting because what helps one family does nothing for the next, and all of it costs something the castle wants too.
 
 ## Rules
 
-- Closeness is visitor strength over the lord's guard, 0 to 1. It is held under 0.75 in run 1, and 0.04 higher after each reset. Guard falls with weakness and with the habit the family tests.
-- Families: the Varo (swords, test the sword arm), the Bell (monks, test the thick hide; a family by paperwork), the Sanni (bows, test the sharp eye). They arrive in that order.
-- A visitor picks up one of each gift, one more under the Edict of Open Gates. Every gift brings them closer, and each does one thing more: a blade most of all, a tonic breaks one more room, a map sends them to the library and the great hall first.
-- Each family makes the most of one gift: Varo blade, Bell tonic, Sanni map.
+- The last 5% needs his power to be 0. The first visitor's story says so, and so does everything that says 95%. When he first reaches 95% a story of its own says that there is nothing left to wait for in this life.
+- Closeness is how near a visitor gets to killing him, 0 to 1. His power holds it down: 0.2 plus 0.05 for every milestone passed, 0.95 at most. The stair shows how close they will be at the door, with the numbers that make it, and says when it is his power that holds them back.
+- A fight knocks out embers worth 110 seconds times closeness squared, so helping a visitor to get twice as close is worth four times as much.
+
+| | the Varo | the Bell | the Sanni |
+| --- | --- | --- | --- |
+| Who | swordsmiths | monks, a family by paperwork | archers |
+| Rule | one swing: their sword against his arm | rounds, one for every ten breath left | twelve arrows |
+| What stops them | his arm, 6 stronger after each Varo | the soldiers, who stop them all the way up the stair | the wrong window, his eyes, and officers jumping in front |
+| Prepare | in the workshop: a sword, folded | in the barracks: a day off, at a fifth fewer embers; the sooner the better, and the horn undoes it | in the court: send officers on leave, for four minutes or until the archer has gone |
+| Present | sword | tonic | map |
+| Sabotage, four steps each | worse with a sword | worse against fists | worse at spotting arrows |
+| Leaves behind | wrecked rooms | a bruise a round: soldiers worth 1% more | a hole an arrow: sighs worth 1% more |
+
+- Each present and each kind of help works for one family only. No single kind wins a family over by itself for long, because every fight teaches him.
 - He can't lose yet, and the first fight says so. Each answer is for something different:
-  - End it quickly: suspicion falls. Nothing breaks and the family learns nothing. For when the court is close to noticing.
-  - Let them wreck the place: rooms break, each making something easier for the rest of the run, and embers are knocked out of him. The family learns a little. The usual choice.
-  - Lose the sword, and send them home: suspicion rises most. The same visitor comes back, and the family learns most. For when suspicion is low, because what a family learns outlives the reset.
-- With no room left to break, a wrecking visitor lands three times the blow instead. At the year's limit on closeness, a visitor sent home still teaches the family for later years.
+  - End it quickly: they die, and the court is reassured, by 0.4 times the square of its suspicion: next to nothing in a quiet court, a third in a panicking one. A quarter less each time, down to a twentieth.
+  - Let them do their worst: what the family leaves behind, and embers for the time it took. Suspicion rises by 2%.
+  The answer while the court is quiet. From about 70% suspicion a quick end is worth more, because it buys minutes of the end of the run, when he earns the most. Between the two it depends on the visitor.
+  - Show them how to beat you: the whole family gets 10 points closer for good, through resets, 40 at most, and the same visitor comes back. No embers. Suspicion rises most. The chronicler doubles it.
 - What each answer gives is worked out before he answers, and shown in numbers.
-- Families keep what they learned through resets. Ishe's account doubles what they learn.
-- Rooms broken: one from closeness 0.1, two from 0.25, three from 0.42, four from 0.6. The path runs from outer to inner rooms and prefers undamaged ones. A room belonging to a part of the castle still unknown is left alone.
-- A room can be wrecked three times. Each time its bonus applies again:
-  gatehouse (visitors sooner), barracks (soldiers yield more), kitchens (soldiers cheaper), armoury (crafting quicker), treasury (bigger brazier), library (more shed per ember), great hall (sighs echo).
-- Blows that land shed power directly.
-- Time to the next visitor stops while a moment is waiting, and is never under four and a half minutes, which leaves room for stories.
+- A Varo wrecks one room from 0.2, two from 0.4, three from 0.6, from the gate inwards, whole rooms first. A room can be wrecked three times:
+  gatehouse (roads quicker), barracks (soldiers worth more), kitchens (beds), armoury (workshop quicker), treasury (bigger brazier), library (more power in every ember), great hall (sighs worth more). With none left, the blow is worth twice the embers.
+- A room belonging to a part of the castle still unknown is left alone.
+- The next visitor sets out 25 seconds after a fight and climbs for three minutes, less with open gates. From the third fight a horn brings them in 15 seconds, for 2% suspicion, and he has no breath for another for two minutes. A monk made to run loses the breath of a working day.
+- **Letters, from the fifth fight.** Three people write, one from each family, each after something different. He answers one for 8 paper, or the one on top comes. What they want gives each answer its turn:
+  an audience (their worst: twice the embers, 6% suspicion), to learn (showing them: twice as much, unnoticed), frightened (a quick end: nobody dies, twice the calm), in a hurry (half the climb, twice as much left behind, half the embers), a guest (half a store of their family's material). The first three are always an audience, a learner and a frightened one. Each kind has four lines for its letters, and after those the letters are told apart by the family's envelope.
+- Families come once each before any comes again, and never twice running if another is due as well.
+- Arrivals, endings and returns have two to five lines each, told once and in order, and then only the numbers are left.
 
 ## Later
 
-- **Run 2, floor plan.** Two doors may be locked, so the path is chosen, not suffered. The family ledger shows each house's tree, its grudges and what it learned. A house visited by the same flaw twice exploits it better; a house insulted by an easy win sends someone angrier.
-- **Run 2, sealed room.** A door nobody remembers. Only a fight at closeness 0.7 opens it, in run 3.
+- **Run 2, floor plan.** Two doors may be locked, so a Varo's path is chosen, an archer gets a second window and a monk a shorter stair. The family ledger shows each house's tree, its grudges and what it was shown. A house insulted by an easy win sends someone angrier.
+- **Run 2, sealed room.** A door nobody remembers. Only a fight at closeness 0.9 opens it, in run 3.
 - **Run 3.** A family whose province falls is gone for good. The ledger draws a line under it.
-- **Run 5, the apprentice.** You sit at the foot of the stair as an old man selling persimmons. One visitor stops to talk. Decide what to teach: what the lord does with his left foot, when he is tired, why he is tired. Teaching replaces gifts and is the only thing that can bring closeness past 0.9. The other families can be reconciled behind them, one favour each.
+- **Run 5, the apprentice.** You sit at the foot of the stair as an old man selling persimmons. One visitor stops to talk. Decide what to teach: what the lord does with his left foot, when he is tired, why he is tired. The apprentice learns all three ways of fighting, one from each family, and the families can be reconciled behind them, one favour each. Only that passes 0.95.
+
+## Decisions
+
+- **Three rules instead of one strength (2026-12-24).** Tri expected the third fight to play like the first two.
+- **Letters (2026-12-24).** Both people who tried it gave the same answer in every fight but one.

@@ -40,6 +40,24 @@ const drawSmoke = (context: CanvasRenderingContext2D, [x, y]: Point, size: numbe
 	}
 };
 
+// sparks thrown by a blow; age is the share of the beat since it landed
+const drawEmbers = (context: CanvasRenderingContext2D, [x, y]: Point, size: number, count: number, age: number, blow: number) => {
+	if (age < 0 || age > 0.28) return;
+
+	for (let ember = 0; ember < count; ember++) {
+		const angle = -Math.PI * (0.1 + getNoise(ember, blow * 1.7) * 0.8);
+		const reach = size * (0.1 + age * 2.2) * (0.4 + getNoise(ember + 9, blow) * 0.9);
+		drawDab(context, [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach], {
+			width: size * 0.035,
+			height: size * 0.035,
+			angle: 0,
+			alpha: 1 - age * 2.5,
+			seed: 440 + ember,
+			colour: VERMILION,
+		});
+	}
+};
+
 // intensity is how far up they are
 const drawClimber = ({ context, stage: { path, size }, intensity, time, flicker }: Performance) =>
 	drawFigure(context, {
@@ -53,30 +71,46 @@ const drawClimber = ({ context, stage: { path, size }, intensity, time, flicker 
 		tool: { kind: "spear", length: 1.3, angle: 1.35 },
 	});
 
+const MOST_SOLDIERS_DRAWN = 12;
+const SOLDIERS_PER_ROW = 3;
+
+// soldiers close in from both sides on a lord who has seen it all before
 const drawDrill = ({ context, stage, intensity, time, flicker }: Performance) => {
-	const perRow = 2 + Math.round(intensity * 3);
-	for (const row of [1, 0]) {
-		for (let index = 0; index < perRow; index++) {
-			const [x, y] = lerpPoint(stage.from, stage.to, (index + 0.4 + row * 0.42) / (perRow + 0.5));
-			// one of them never keeps time
-			const lag = row === 0 && index === 1 ? 0.55 : getNoise(index + row * 9, 3) * 0.08;
-			const thrust = 1 - getStrike(time - lag, 2.4);
-			drawFigure(context, {
-				foot: [x, y - row * stage.size * 0.5],
-				height: stage.size * (1 - row * 0.14),
-				seed: 100 + row * 40 + index * 11 + flicker,
-				hat: "wide",
-				lean: thrust * 0.12,
-				arm: 0.7 - thrust * 0.7,
-				tool: { kind: "spear", length: 1.6, angle: 1.45 - thrust * 1.35 },
-				tone: 1 - row * 0.2,
-			});
-		}
-	}
+	const { size } = stage;
+	const middle = lerpPoint(stage.from, stage.to, 0.5);
+	const count = Math.max(1, Math.round(intensity * MOST_SOLDIERS_DRAWN));
+	const period = 2.4;
+	const slots = Array.from({ length: count }, (_, index) => {
+		const rank = Math.floor(index / 2);
+		return { index, side: index % 2 === 0 ? -1 : 1, column: rank % SOLDIERS_PER_ROW, row: Math.floor(rank / SOLDIERS_PER_ROW) };
+	});
+
+	const drawSoldier = ({ index, side, column, row }: (typeof slots)[number]) => {
+		// one of them never keeps time
+		const lag = index === 3 ? 0.55 : getNoise(index, 3) * 0.08;
+		const thrust = 1 - getStrike(time - lag, period);
+		drawFigure(context, {
+			foot: [middle[0] + side * size * (1.2 + column * 0.66 + row * 0.3), middle[1] - row * size * 0.52],
+			height: size * (1 - row * 0.14),
+			seed: 100 + index * 11 + flicker,
+			facing: -side,
+			hat: "wide",
+			lean: thrust * 0.14,
+			arm: 0.7 - thrust * 0.7,
+			tool: { kind: "spear", length: 1.5, angle: 1.45 - thrust * 1.35 },
+			tone: 1 - row * 0.2,
+		});
+	};
+
+	for (const slot of slots.filter(({ row }) => row > 0)) drawSoldier(slot);
+	drawLord(context, { at: middle, height: size * 1.9, pose: "drilled", time, seed: 160 + flicker });
+	for (const slot of slots.filter(({ row }) => row === 0)) drawSoldier(slot);
+
+	drawEmbers(context, [middle[0], middle[1] - size * 0.95], size, 3 + count, (time / period) % 1, Math.floor(time / period));
 };
 
 const drawMarch = ({ context, stage, intensity, time, flicker }: Performance) => {
-	const count = 3 + Math.round(intensity * 6);
+	const count = 1 + Math.round(intensity * 8);
 	for (let index = count - 1; index >= 0; index--) {
 		const amount = 1 - ((time / 34 + index * 0.055) % 1);
 		drawFigure(context, {
@@ -130,27 +164,14 @@ const drawCraft = ({ context, stage, intensity, time, flicker }: Performance) =>
 		tool: { kind: "hammer", length: 0.5, angle: lift * 2.2 - 0.3 },
 	});
 
-	const sinceBlow = (time / period) % 1;
-	if (sinceBlow > 0.28) return;
-	for (let spark = 0; spark < 9; spark++) {
-		const angle = -Math.PI * (0.1 + getNoise(spark, blow * 1.7) * 0.8);
-		const reach = size * (0.1 + sinceBlow * 2.2) * (0.4 + getNoise(spark + 9, blow) * 0.9);
-		drawDab(context, [anvil[0] + Math.cos(angle) * reach, anvil[1] - size * 0.42 + Math.sin(angle) * reach], {
-			width: size * 0.03,
-			height: size * 0.03,
-			angle: 0,
-			alpha: 1 - sinceBlow * 2.5,
-			seed: 440 + spark,
-			colour: VERMILION,
-		});
-	}
+	drawEmbers(context, [anvil[0], anvil[1] - size * 0.42], size, 9, (time / period) % 1, blow);
 };
 
 const drawAudience = ({ context, stage, intensity, time, flicker }: Performance) => {
 	const { seat, size } = stage;
 	if (seat) drawLord(context, { at: seat, height: size * 1.32, pose: "bored", time, seed: 500 + flicker });
 
-	const perSide = 2 + Math.round(intensity);
+	const perSide = 1 + Math.round(intensity * 2);
 	const middle = lerpPoint(stage.from, stage.to, 0.5);
 	for (let index = perSide - 1; index >= 0; index--) {
 		// courtiers line the aisle, nearest first, far enough apart to bow without touching

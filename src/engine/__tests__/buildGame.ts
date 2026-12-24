@@ -15,7 +15,6 @@ export const buildGame = ({ run = {}, legacy = {}, ...rest }: Overrides = {}): G
 	return {
 		...game,
 		moments: [],
-		momentTimes: [],
 		...rest,
 		run: { ...game.run, ...run, stock: { ...game.run.stock, ...run.stock } },
 		legacy: { ...game.legacy, announced: TOLD, ...legacy },

@@ -76,10 +76,26 @@ export type IconId =
 	| "button"
 	| "paw"
 	| "steps"
-	| "hills";
+	| "hills"
+	| "openWindow"
+	| "bed"
+	| "breastplate"
+	| "bridge"
+	| "barrel"
+	| "anvil"
+	| "wheel"
+	| "incense"
+	| "screen"
+	| "horn"
+	| "fist"
+	| "bow"
+	| "veteran"
+	| "mule"
+	| "bellows";
 
 // real totals before and after; percent runs from 0 to 100
-export type GainView = { label: string; from: Decimal; to: Decimal; unit: "amount" | "perSecond" | "percent" | "seconds" };
+// power is shown with every digit
+export type GainView = { label: string; from: Decimal; to: Decimal; unit: "amount" | "perSecond" | "percent" | "seconds" | "power" };
 
 export type BuyAmount = 1 | 5 | 10 | "max";
 
@@ -95,13 +111,18 @@ export type ActionView = {
 	group?: string;
 	costs: CostView[];
 	owned?: number;
-	// how many times it can ever be done
+	// what owned counts, such as "Bunkhouses built"
+	ownedLabel?: string;
+	// the most there can be for now
 	limit?: number;
 	isAvailable: boolean;
 	// why a visible action can't be taken, when it isn't the cost
 	blockedReason?: string;
 	// 0 to 1 while the action is under way
 	progress?: number;
+	secondsLeft?: number;
+	// a switch that starts it again whenever it ends; actionId flips it
+	repeat?: { actionId: string; isOn: boolean };
 	// how many the chosen buying amount comes to; left out for actions that are done one at a time
 	buyTimes?: number;
 };
@@ -121,6 +142,8 @@ export type PanelView = {
 	place: PlaceId;
 	activity?: ActivityView;
 	visitor?: VisitorView;
+	// it could be working and isn't
+	isIdle?: boolean;
 	actions: ActionView[];
 };
 
@@ -134,21 +157,33 @@ export type MomentView = {
 	kind: "story" | "arrival" | "aftermath" | "reckoning";
 	title: string;
 	text: string;
+	// what the story brings in; the screen goes there when it closes
+	introduces?: { panelId: string; actionId?: string };
 	choices: { id: string; icon?: IconId; title: string; detail?: string }[];
 };
 
 // someone climbing the stair; progress runs from 0 to 1 at the door
 // the id is new for every visit, even by the same person
-export type VisitorView = { id: string; name: string; detail: string; progress: number; secondsLeft: number };
+// closeness is how near they will get to killing him as things are, and reach the most anyone can for now, both from 0 to 1
+export type VisitorView = {
+	id: string;
+	name: string;
+	detail: string;
+	progress: number;
+	secondsLeft: number;
+	closeness: number;
+	reach: number;
+};
 
 export type GameView = {
+	// what the whole game is about, and how near he has ever come to it, from 0 to 1
+	goal: { text: string; progress: number };
 	power: {
+		// shown with every digit
 		amount: Decimal;
 		perSecond: Decimal;
-		// 0 at full power, 1 when weak enough to die
-		weakness: number;
-		// everything that raises or lowers the power over time
-		sources: { label: string; perSecond: Decimal }[];
+		// the next thing that happens as he weakens, with how far along it is from 0 to 1
+		milestone?: { title: string; detail: string; progress: number };
 	};
 	suspicion?: { level: number; perSecond: number };
 	resources: ResourceView[];

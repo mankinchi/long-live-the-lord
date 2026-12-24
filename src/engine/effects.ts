@@ -1,17 +1,25 @@
-export type Stat =
+export type RateStat =
 	| "sighYield"
 	| "soldierYield"
-	| "soldierCost"
+	| "veteranYield"
+	| "emberValue"
 	| "brazierSize"
-	| "shedValue"
+	| "storeSize"
 	| "roadTime"
 	| "roadYield"
 	| "craftTime"
 	| "visitorTime"
 	| "suspicionGrowth"
+	| "swordArm"
+	| "swordFold"
+	| "roundForce"
 	| "roomStrength"
 	| "lessonsKept"
 	| "familyMemory";
 
-// each level multiplies the stat once
-export type Effect = { stat: Stat; multiply: number };
+export type CountStat = "soldierLimit" | "veteranLimit" | "partyLimit" | "benchLimit" | "arrowsCaught";
+
+export type Stat = RateStat | CountStat;
+
+// each level multiplies the stat, or adds to it, once
+export type Effect = { stat: RateStat; multiply: number } | { stat: CountStat; add: number };

@@ -11,9 +11,6 @@
 	unicode-range: U+2C, U+2E-39;
 }
 
-/* most laptop windows */
-@custom-variant short (@media (max-height: 820px));
-
 @theme {
 	--color-paper: #ebe3d3;
 	--color-ink: #1b1a1c;
@@ -22,6 +19,7 @@
 	--font-brush: "Clear Digits", "Yuji Boku", serif;
 	--font-text: "Shippori Mincho", serif;
 	--animate-soak: soak 1.4s ease-out both;
+	--animate-linger: soak 0.8s ease-out, fade-away 3s ease-in 11s forwards;
 }
 
 @keyframes soak {
@@ -29,6 +27,17 @@
 		opacity: 0;
 		filter: blur(6px);
 	}
+}
+
+@keyframes fade-away {
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
+@utility paused {
+	animation-play-state: paused;
 }
 
 @layer base {
@@ -69,7 +78,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		* {
+		*:not(.animate-linger) {
 			animation-duration: 1ms !important;
 			animation-delay: 0ms !important;
 			transition-duration: 1ms !important;

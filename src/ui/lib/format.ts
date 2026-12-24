@@ -1,7 +1,7 @@
 import type Decimal from "break_infinity.js";
 import { floorTo, formatAmount } from "#/engine/format.ts";
 
-export { formatAmount, formatDuration, formatGain } from "#/engine/format.ts";
+export { formatAmount, formatDuration, formatGain, formatPower } from "#/engine/format.ts";
 
 export const formatRate = (perSecond: Decimal) => {
 	const sign = perSecond.gt(0) ? "+" : perSecond.lt(0) ? "-" : "";

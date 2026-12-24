@@ -1,18 +1,26 @@
 import { type ReactNode, useId, useMemo } from "react";
 import { VERMILION } from "#/render/brush.ts";
 import { InkCanvas } from "#/ui/components/InkCanvas.tsx";
-import { createRuleDrawing, drawDot } from "#/ui/ink/draw.ts";
+import { type DrawInk, createRuleDrawing, drawInkDot, drawRedDot } from "#/ui/ink/draw.ts";
 import { getSeedForText } from "#/ui/lib/seed.ts";
+
+// red: someone is waiting there; ink: it could be working
+export type Call = "visitor" | "idle";
+
+const DOTS: Record<Call, { draw: DrawInk; title: string }> = {
+	visitor: { draw: drawRedDot, title: "Someone is on their way here" },
+	idle: { draw: drawInkDot, title: "Nothing is under way here, and something could be" },
+};
 
 type InkButtonProps = {
 	children: ReactNode;
 	onClick: () => void;
 	isSelected?: boolean;
-	hasNews?: boolean;
+	call?: Call;
 	tone?: "ink" | "vermilion";
 };
 
-export const InkButton = ({ children, onClick, isSelected = false, hasNews = false, tone = "ink" }: InkButtonProps) => {
+export const InkButton = ({ children, onClick, isSelected = false, call, tone = "ink" }: InkButtonProps) => {
 	const seed = getSeedForText(useId());
 	const colour = tone === "vermilion" ? VERMILION : undefined;
 	const drawRule = useMemo(() => createRuleDrawing(seed, colour), [seed, colour]);
@@ -29,9 +37,9 @@ export const InkButton = ({ children, onClick, isSelected = false, hasNews = fal
 			>
 				<InkCanvas draw={drawRule} />
 			</span>
-			{hasNews && (
-				<span className="absolute top-0.5 -right-0.5 size-3.5">
-					<InkCanvas draw={drawDot} />
+			{call && (
+				<span title={DOTS[call].title} className="absolute top-0.5 -right-0.5 size-3.5">
+					<InkCanvas draw={DOTS[call].draw} />
 				</span>
 			)}
 		</button>

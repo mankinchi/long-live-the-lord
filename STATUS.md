@@ -1,11 +1,11 @@
 # 🏯 Status
 
-**Now:** the opening is reworked after Tri's first play. It takes about 45 to 85 minutes to the first full reset.
+**Now:** the opening is rebuilt after Tri's second play. It takes about 40 to 50 minutes to the first full reset.
 
 - ▶️ Play: https://claude.ai/artifact/Uxu19KKiQMRhVSiH1RGijC (private to Tri)
-- ✅ A story for every unlock, real before-and-after numbers, buying by 1, 5, 10 or max, clearer fights and roads.
-- ✅ Measured on Tri's PC: areas change in 0.4 to 0.7 seconds, at 60 frames a second.
+- ✅ Power is a plain countdown, there are many more things to buy after the first fight, and the goal is always on screen.
+- ✅ Five first-time players tried it. Clarity went from 5-6 to 8 out of 10, and fun from 7 to 8.
 - ✅ Older saves load.
-- ⏭️ Next: Tri's second play, then the second run.
+- ⏭️ Next: Tri's third play, then new things for the second run.
 - ⏸️ Waiting on Tri: when to put it on its own web address.
 - ⏸️ Accessibility is parked.

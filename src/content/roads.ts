@@ -1,4 +1,4 @@
-import type { ResourceId } from "#/content/resources.ts";
+import type { MaterialId } from "#/content/resources.ts";
 import type { IconId } from "#/engine/view.ts";
 
 export type Road = {
@@ -10,9 +10,10 @@ export type Road = {
 	// share of a party that finds somewhere better to be
 	lost: number;
 	seconds: number;
-	unlockId: string;
+	// every one of these has to come first
+	needs: string[];
 	returnText: string;
-	yields?: { resourceId: ResourceId; least: number; most: number };
+	yields?: { resourceId: MaterialId; least: number; most: number };
 	// each trip calms the court a little less than the last
 	calm?: { amount: number; fade: number };
 };
@@ -22,48 +23,49 @@ export const ROADS: Road[] = [
 		id: "quarry",
 		icon: "pickaxe",
 		title: "Send a party to the old quarry",
-		detail: "Nobody has dug here since the last war you won by looking at it.",
+		detail: "For iron. Nobody has dug there since your last war.",
 		soldiers: 4,
-		lost: 1 / 4,
-		seconds: 40,
-		unlockId: "roads",
-		returnText: "The party is back from the quarry with a cart of iron. One stayed behind. He has met a potter.",
-		yields: { resourceId: "iron", least: 5, most: 8 },
+		lost: 1 / 20,
+		seconds: 30,
+		needs: ["roads"],
+		returnText: "The party is back from the quarry with a cart of iron, and won't stop talking about a potter they met.",
+		yields: { resourceId: "iron", least: 8, most: 11 },
 	},
 	{
 		id: "monastery",
 		icon: "bell",
 		title: "Send a party to the drowned monastery",
-		detail: "The monks left when the lake arrived. The herb garden stayed and has opinions.",
-		soldiers: 6,
-		lost: 1 / 3,
-		seconds: 60,
-		unlockId: "monastery",
-		returnText: "Moonwort, in wet sacks. The ones who stayed say the bells still ring underwater, and somebody ought to listen.",
-		yields: { resourceId: "moonwort", least: 5, most: 8 },
+		detail: "For moonwort, a herb. The monks moved out when the lake moved in.",
+		soldiers: 5,
+		lost: 1 / 20,
+		seconds: 40,
+		needs: ["family:bell", "workshop"],
+		returnText: "The party is back with moonwort, in wet sacks. The monastery bells still ring, they say, under the water.",
+		yields: { resourceId: "moonwort", least: 7, most: 10 },
 	},
 	{
 		id: "village",
 		icon: "house",
 		title: "Send a party to the paper village",
-		detail: "They will make paper for anyone who can sit quietly and wait for it to dry.",
-		soldiers: 8,
-		lost: 1 / 4,
-		seconds: 80,
-		unlockId: "village",
-		returnText: "Paper, pressed and tied with string. A note says two of your soldiers turned out to be very good at sitting quietly.",
-		yields: { resourceId: "paper", least: 4, most: 7 },
+		detail: "For paper. The village will sell to anyone who can sit quietly until it's dry.",
+		soldiers: 6,
+		lost: 1 / 20,
+		seconds: 50,
+		needs: ["family:sanni", "workshop"],
+		returnText:
+			"The party is back with paper, tied up with string. They had to sit quietly for an hour, and say that it was the hardest thing you've ever asked of them.",
+		yields: { resourceId: "paper", least: 6, most: 9 },
 	},
 	{
 		id: "border",
 		icon: "banner",
 		title: "Order a march along the border",
-		detail: "Banners, drums, grim faces. Nothing is achieved. The court finds it soothing.",
+		detail: "Flags, drums and grim faces. It achieves nothing, and the court finds it soothing.",
 		soldiers: 10,
-		lost: 1 / 5,
+		lost: 1 / 20,
 		seconds: 60,
-		unlockId: "border",
-		returnText: "The march went well. It was seen by three villages and a goat. The court is comforted.",
-		calm: { amount: 0.06, fade: 0.78 },
+		needs: ["border"],
+		returnText: "The march went well. Three villages and a goat saw it. The court is comforted.",
+		calm: { amount: 0.06, fade: 0.75 },
 	},
 ];

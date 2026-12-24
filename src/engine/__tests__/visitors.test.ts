@@ -1,250 +1,331 @@
 import { describe, expect, it } from "vitest";
+import { GIFTS } from "#/content/recipes.ts";
 import { advanceGame, getGameView, performAction } from "#/engine/game.ts";
-import type { Game, Run, Visitor } from "#/engine/state.ts";
-import { countRoomsWrecked, getCloseness } from "#/engine/systems/visitors.ts";
+import type { Game, Letter, Visitor } from "#/engine/state.ts";
+import { inviteVisitor, writeLetters } from "#/engine/systems/letters.ts";
 import { buildGame } from "./buildGame.ts";
 
-const VISITOR: Visitor = { familyId: "varo", generation: 0, gifts: [], remaining: 100, duration: 200 };
+const VISITOR: Visitor = { familyId: "varo", generation: 0, gifts: 0, remaining: 100, duration: 200, breath: 100, moodId: null };
 const ARRIVED: Visitor = { ...VISITOR, remaining: 0 };
+const BELL: Visitor = { ...VISITOR, familyId: "bell" };
 const KNOWN = { stair: 0, barracks: 0, workshop: 0, "material:iron": 0 };
+const LETTERS: Letter[] = [
+	{ familyId: "sanni", moodId: "guest" },
+	{ familyId: "varo", moodId: "hurried" },
+	{ familyId: "bell", moodId: "student" },
+];
 
-const buildArrival = (run: Partial<Omit<Run, "stock">> & { stock?: Partial<Run["stock"]> } = {}) =>
-	buildGame({ run: { unlocks: KNOWN, visitor: ARRIVED, ...run }, moments: [{ kind: "arrival" }] });
+const getStair = (game: Game) => getGameView(game).panels.find(({ id }) => id === "stair")!;
 
-describe("getCloseness", () => {
-	it("returns more for a favourite gift than for another of the same strength", () => {
+const getAction = (game: Game, actionId: string) => getStair(game).actions.find(({ id }) => id === actionId);
+
+const listMoods = (unlocks: Record<string, number>) =>
+	Array.from({ length: 30 }, (_, random) => {
+		const game = buildGame({ random, run: { unlocks }, legacy: { scenes: { letters: 1 } } });
+		writeLetters(game);
+		return game.run.letters.map(({ moodId }) => moodId);
+	}).flat();
+
+const getWarning = (remaining: number) => {
+	const run = { unlocks: { ...KNOWN, horn: 0 }, visitor: VISITOR, crafts: [{ id: "blade", remaining, duration: 20 }] };
+	return getAction(buildGame({ run }), "hurry")!.effect;
+};
+
+const readLetter = (told: number) =>
+	getAction(
+		buildGame({ run: { unlocks: KNOWN, letters: LETTERS, visitorWait: 30 }, legacy: { scenes: { "letter:guest": told } } }),
+		"letter:0",
+	)!;
+
+const describeRest = (unlocks: Record<string, number>) =>
+	getGameView(buildGame({ run: { unlocks: { ...KNOWN, "family:bell": 0, ...unlocks }, visitor: BELL } }))
+		.panels.flatMap(({ actions }) => actions)
+		.find(({ id }) => id === "rest")!.effect;
+
+describe("advanceGame", () => {
+	it("costs a monk 80 breath, and no more, over a whole climb while the soldiers work", () => {
 		expect.hasAssertions();
 
-		const bell: Visitor = { ...VISITOR, familyId: "bell" };
+		const visitor = { ...BELL, remaining: 126.1, duration: 126.1 };
+		const { run, moments } = advanceGame(buildGame({ run: { unlocks: KNOWN, visitor } }), 200);
 
-		expect(getCloseness(buildGame(), { ...bell, gifts: ["tonic"] })).toBeGreaterThan(
-			getCloseness(buildGame(), { ...bell, gifts: ["map"] }),
+		expect(moments).toStrictEqual([{ kind: "arrival" }]);
+		expect(run.visitor!.remaining).toBe(0);
+		expect(run.visitor!.breath).toBeCloseTo(20, 6);
+	});
+
+	it("brings a visitor to the door after exactly the time the climb takes", () => {
+		expect.hasAssertions();
+
+		const climbs = [30, 60, 90, 117, 150, 180].map((duration) => ({
+			duration,
+			seconds: advanceGame(buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, remaining: duration, duration } } }), 200).run.seconds,
+		}));
+
+		expect(climbs.filter(({ duration, seconds }) => Math.abs(seconds - duration) > 0.01)).toStrictEqual([]);
+	});
+
+	it("costs a monk no breath while the soldiers have the day off", () => {
+		expect.hasAssertions();
+
+		expect(advanceGame(buildGame({ run: { unlocks: KNOWN, visitor: BELL, isResting: true } }), 25).run.visitor!.breath).toBe(100);
+	});
+
+	it("gets a monk to the door with the breath the stair said they would have", () => {
+		expect.hasAssertions();
+
+		const game = buildGame({ run: { lost: 1e10, unlocks: KNOWN, visitor: { ...BELL, breath: 77, gifts: 1 } } });
+
+		expect(getStair(advanceGame(game, 200)).visitor!.closeness).toBeCloseTo(getStair(game).visitor!.closeness);
+	});
+
+	it("gives a finished present to the visitor it was made for", () => {
+		expect.hasAssertions();
+
+		const crafts = [{ id: "blade", remaining: 0.1, duration: 14 }];
+
+		expect(advanceGame(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR, crafts } }), 0.3).run.visitor!.gifts).toBe(1);
+	});
+
+	it("gives a finished sword to nobody once a monk is on the stair", () => {
+		expect.hasAssertions();
+
+		const crafts = [{ id: "blade", remaining: 0.1, duration: 14 }];
+
+		expect(advanceGame(buildGame({ run: { unlocks: KNOWN, visitor: BELL, crafts } }), 0.3).run.visitor!.gifts).toBe(0);
+	});
+
+	it("sends the next family out 25 seconds after a fight", () => {
+		expect.hasAssertions();
+
+		const fought = performAction(
+			buildGame({ run: { unlocks: KNOWN, visitor: ARRIVED }, moments: [{ kind: "arrival" }] }),
+			"stance:terrible",
 		);
+		const game = performAction(fought, "moment:rise");
+
+		expect(advanceGame(game, 24).run.visitor).toBeNull();
+		expect(advanceGame(game, 26).run.visitor?.familyId).toBe("bell");
 	});
 
-	it("returns more when the habit the family tests is neglected", () => {
+	it("sends one of each family out before any comes again", () => {
 		expect.hasAssertions();
 
-		const neglected = getCloseness(buildGame({ run: { levels: { swordArm: 3 } } }), VISITOR);
+		const uses = { "visit:varo": 2, "visit:bell": 1, "visit:sanni": 2 };
+		const families = Array.from(
+			{ length: 10 },
+			(_, random) => advanceGame({ ...buildGame({ run: { unlocks: KNOWN, fights: 5, uses } }), random }, 0.3).run.visitor!.familyId,
+		);
 
-		expect(neglected).toBeGreaterThan(getCloseness(buildGame(), VISITOR));
+		expect(new Set(families)).toStrictEqual(new Set(["bell"]));
 	});
 
-	it("returns the same when a habit the family doesn't test is neglected", () => {
+	it("doesn't send the same family twice in a row while another has come as often", () => {
 		expect.hasAssertions();
 
-		expect(getCloseness(buildGame({ run: { levels: { sharpEye: 3 } } }), VISITOR)).toBe(getCloseness(buildGame(), VISITOR));
+		const run = {
+			unlocks: KNOWN,
+			fights: 3,
+			uses: { "visit:varo": 1, "visit:bell": 1, "visit:sanni": 1 },
+			starts: { "visit:varo": 1, "visit:bell": 200, "visit:sanni": 400 },
+		};
+		const families = Array.from({ length: 20 }, (_, random) => advanceGame({ ...buildGame({ run }), random }, 0.3).run.visitor!.familyId);
+
+		expect(new Set(families)).toStrictEqual(new Set(["varo", "bell"]));
 	});
 
-	it("returns at most 0.75 before the first reset", () => {
+	it("sends out the writer on top of the pile when he answers nobody", () => {
 		expect.hasAssertions();
 
-		expect(getCloseness(buildGame({ run: { shed: 1e20 } }), VISITOR)).toBe(0.75);
+		const game = advanceGame(
+			buildGame({ run: { unlocks: KNOWN, fights: 5, letters: LETTERS, visitorWait: 1 }, legacy: { scenes: { goose: 1, hill: 1 } } }),
+			1.5,
+		);
+
+		expect(game.run).toMatchObject({ visitor: { familyId: "sanni", moodId: "guest" }, letters: [] });
 	});
 });
 
-describe("countRoomsWrecked", () => {
-	it("returns no room for a visitor who gets nowhere near", () => {
+describe("inviteVisitor", () => {
+	it("leaves a visitor who is already climbing where they are", () => {
 		expect.hasAssertions();
 
-		expect(countRoomsWrecked(buildGame(), VISITOR)).toBe(0);
+		const game = buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, gifts: 2 } } });
+		inviteVisitor(game, LETTERS[0]);
+
+		expect(game.run.visitor).toStrictEqual({ ...VISITOR, gifts: 2 });
+	});
+});
+
+describe("writeLetters", () => {
+	it("offers no guest with a material he hasn't met", () => {
+		expect.hasAssertions();
+
+		expect(listMoods({ "material:iron": 0, "material:paper": 0 })).not.toContain("guest");
+		expect(listMoods({ "material:iron": 0, "material:paper": 0, "material:moonwort": 0 })).toContain("guest");
 	});
 
-	it("returns no room for a tonic alone when the visitor gets nowhere near", () => {
+	it("writes one letter from each family, each after something different", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({
-			run: { levels: {} },
-			legacy: { families: { ...buildGame().legacy.families, varo: { generation: 0, experience: -8, spared: 0 } } },
+		const piles = Array.from({ length: 30 }, (_, random) => {
+			const game = buildGame({ random });
+			writeLetters(game);
+			return game.run.letters;
 		});
 
-		expect(countRoomsWrecked(game, { ...VISITOR, gifts: ["tonic"] })).toBe(0);
-	});
-
-	it("returns four rooms at a closeness of 0.75", () => {
-		expect.hasAssertions();
-
-		expect(countRoomsWrecked(buildGame({ run: { shed: 1e20 } }), VISITOR)).toBe(4);
-	});
-
-	it("returns one more room with a tonic", () => {
-		expect.hasAssertions();
-
-		const game = buildGame({ run: { shed: 1e20, unlocks: KNOWN } });
-
-		expect(countRoomsWrecked(game, { ...VISITOR, gifts: ["tonic"] })).toBe(5);
+		expect(piles.filter((letters) => new Set(letters.map(({ familyId }) => familyId)).size !== 3)).toStrictEqual([]);
+		expect(piles.filter((letters) => new Set(letters.map(({ moodId }) => moodId)).size !== 3)).toStrictEqual([]);
 	});
 });
 
 describe("performAction", () => {
-	it("uses up the gift it leaves on the stair", () => {
+	it("invites the writer he answers, for 8 paper", () => {
 		expect.hasAssertions();
 
-		const game = performAction(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR, stock: { blade: 2 } } }), "leave:blade");
+		const game = buildGame({ run: { unlocks: KNOWN, fights: 5, letters: LETTERS, visitorWait: 30, stock: { paper: 9 } } });
 
-		expect(game.run).toMatchObject({ stock: { blade: 1 }, visitor: { gifts: ["blade"] }, suspicion: 0.012 });
+		expect(performAction(game, "letter:2").run).toMatchObject({
+			visitor: { familyId: "bell", moodId: "student" },
+			letters: [],
+			stock: { paper: 1 },
+		});
 	});
 
-	it("refuses a second blade for the same visitor", () => {
+	it("sends a writer who is in a hurry up in half the time", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, gifts: ["blade"] }, stock: { blade: 1 } } });
+		const run = { unlocks: KNOWN, fights: 5, letters: LETTERS, visitorWait: 30, stock: { paper: 16 } };
 
-		expect(performAction(game, "leave:blade")).toBe(game);
+		expect(performAction(buildGame({ run }), "letter:1").run.visitor!.duration).toBe(90);
 	});
 
-	it("accepts a second blade under the Edict of Open Gates", () => {
+	it("brings a hurried visitor to the door in 15 seconds, for 2% suspicion", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, gifts: ["blade"] }, law: "openGates", stock: { blade: 1 } } });
+		const game = buildGame({ run: { unlocks: { ...KNOWN, horn: 0 }, visitor: VISITOR } });
 
-		expect(performAction(game, "leave:blade").run.visitor?.gifts).toHaveLength(2);
+		expect(performAction(game, "hurry").run).toMatchObject({ visitor: { remaining: 15 }, suspicion: 0.02 });
 	});
 
-	it("breaks nothing and teaches nothing when he ends it quickly", () => {
+	it("tires a hurried monk as if the soldiers had been working", () => {
 		expect.hasAssertions();
 
-		const game = performAction(buildArrival({ shed: 1e20, suspicion: 0.5 }), "stance:terrible");
+		const visitor = { ...BELL, remaining: 115, duration: 200 };
+		const game = buildGame({ run: { unlocks: { ...KNOWN, horn: 0 }, visitor, isResting: true } });
 
-		expect(game.run).toMatchObject({ rooms: {}, suspicion: 0.45, shed: 1e20 });
-		expect(game.legacy.families.varo).toStrictEqual({ generation: 1, experience: 0, spared: 0 });
+		expect(performAction(game, "hurry").run.visitor!.breath).toBeCloseTo(60);
 	});
 
-	it("calms the court less each time he ends it quickly", () => {
+	it("leaves him out of breath for two minutes after a blast", () => {
 		expect.hasAssertions();
 
-		const game = performAction(buildArrival({ suspicion: 0.5, uses: { "stance:terrible": 1 } }), "stance:terrible");
+		const blown = performAction(buildGame({ run: { unlocks: { ...KNOWN, horn: 0 }, visitorWait: 25 } }), "hurry");
 
-		expect(game.run.suspicion).toBeCloseTo(0.46);
+		expect(getAction(blown, "hurry")!.blockedReason).toContain("Again in 2 min 0 s");
+		expect(performAction(blown, "hurry")).toBe(blown);
 	});
 
-	it("breaks four different rooms when he lets a strong visitor wreck the place", () => {
+	it("warns that a present won't be ready only when it won't be", () => {
 		expect.hasAssertions();
 
-		expect(Object.values(performAction(buildArrival({ shed: 1e20 }), "stance:gentle").run.rooms)).toStrictEqual([1, 1, 1, 1]);
+		expect(getWarning(16)).toContain("won't be ready");
+		expect(getWarning(14)).not.toContain("won't be ready");
 	});
 
-	it("breaks as many rooms as the answer promised, though the blow itself weakens him", () => {
+	it("warns that running undoes a monk's day off", () => {
 		expect.hasAssertions();
 
-		const visitor = { ...ARRIVED, gifts: ["blade"] };
-		const game = buildArrival({ shed: 1000, stock: { soldiers: 120 }, visitor });
-		const promise = getGameView(game).moment!.choices.find(({ id }) => id === "stance:gentle")!.detail;
-		const next = performAction(game, "stance:gentle");
+		const run = { unlocks: { ...KNOWN, horn: 0 }, visitor: BELL };
 
-		expect(promise).toContain("They break one room");
-		expect(countRoomsWrecked(next, visitor)).toBe(2);
-		expect(Object.values(next.run.rooms)).toStrictEqual([1]);
+		expect(getAction(buildGame({ run: { ...run, isResting: true } }), "hurry")!.effect).toContain("costs a monk the breath");
+		expect(getAction(buildGame({ run }), "hurry")!.effect).not.toContain("costs a monk the breath");
 	});
 
-	it("breaks the library and the great hall first for a visitor with a map", () => {
+	it("speaks of the horn on the soldiers' day off only once he owns one", () => {
 		expect.hasAssertions();
 
-		const game = performAction(buildArrival({ shed: 1e10, visitor: { ...ARRIVED, gifts: ["map"] } }), "stance:gentle");
-
-		expect(Object.keys(game.run.rooms).toSorted()).toStrictEqual(["greatHall", "library"]);
+		expect(describeRest({})).not.toContain("horn");
+		expect(describeRest({ horn: 0 })).toContain("Blowing the horn undoes it");
 	});
 
-	it("breaks the library and the great hall again for a visitor with a map, whatever the luck", () => {
+	it("sends the next visitor out at once when nobody is climbing", () => {
 		expect.hasAssertions();
 
-		const run = { shed: 1e10, visitor: { ...ARRIVED, gifts: ["map"] }, rooms: { library: 2, greatHall: 2 } };
-		const results = Array.from({ length: 20 }, (_, random) => performAction({ ...buildArrival(run), random }, "stance:gentle").run.rooms);
+		const game = performAction(buildGame({ run: { unlocks: { ...KNOWN, horn: 0 }, fights: 1, visitorWait: 25 } }), "hurry");
 
-		expect(results).toStrictEqual(Array.from({ length: 20 }, () => ({ library: 3, greatHall: 3 })));
-	});
-
-	it("knocks three times the embers out of him when no room is left to break", () => {
-		expect.hasAssertions();
-
-		const rooms = { gatehouse: 3, barracks: 3, armoury: 3, treasury: 3, library: 3, greatHall: 3 };
-		const spared = performAction(buildArrival({ rooms: { ...rooms, kitchens: 2 } }), "stance:gentle").run.shed;
-
-		expect(performAction(buildArrival({ rooms: { ...rooms, kitchens: 3 } }), "stance:gentle").run.shed).toBeCloseTo(spared * 3);
-	});
-
-	it("breaks no room that belongs to a part of the castle still unknown", () => {
-		expect.hasAssertions();
-
-		const rooms = { gatehouse: 3, treasury: 3, library: 3, greatHall: 3 };
-		const game = performAction(buildArrival({ shed: 1e20, unlocks: { stair: 0 }, rooms }), "stance:gentle");
-
-		expect(game.run.rooms).toStrictEqual(rooms);
-	});
-
-	it("breaks the last undamaged room once in one fight", () => {
-		expect.hasAssertions();
-
-		const rooms = { gatehouse: 3, barracks: 3, armoury: 3, treasury: 3, library: 3, greatHall: 3, kitchens: 1 };
-
-		expect(performAction(buildArrival({ shed: 1e20, rooms }), "stance:gentle").run.rooms.kitchens).toBe(2);
-	});
-
-	it("tells what a broken room changed in real totals", () => {
-		expect.hasAssertions();
-
-		const rooms = { gatehouse: 3, armoury: 3, treasury: 3, library: 3, greatHall: 3, kitchens: 3 };
-		const game = performAction(buildArrival({ shed: 1e20, rooms }), "stance:gentle");
-
-		expect(getGameView(game).moment!.text).toContain("Embers a second from each soldier: from 0.2 to 0.3");
-	});
-
-	it("sends the same visitor home alive, to come back stronger", () => {
-		expect.hasAssertions();
-
-		const game = performAction(buildArrival({ suspicion: 0.5 }), "stance:mercy");
-
-		expect(game.run).toMatchObject({ rooms: {}, suspicion: 0.56 });
-		expect(game.legacy.families.varo).toStrictEqual({ generation: 0, experience: 6, spared: 1 });
-	});
-
-	it("teaches the family twice as much while the chronicler is present", () => {
-		expect.hasAssertions();
-
-		const game = performAction(buildArrival({ officers: { ishe: "present" } }), "stance:mercy");
-
-		expect(game.legacy.families.varo.experience).toBe(12);
+		expect(advanceGame(game, 0.3).run.visitor?.familyId).toBe("bell");
 	});
 });
 
 describe("getGameView", () => {
-	it("says in the first fight that he can't lose it", () => {
+	it("says a different line in each letter of a kind, and names what the writer is", () => {
 		expect.hasAssertions();
 
-		expect(getGameView(buildArrival()).moment!.text).toContain("You can't lose this one");
+		expect(readLetter(0)).toMatchObject({
+			title: "Invite Ilo Sanni, archer",
+			detail: "'My mother says that it's rude to come with nothing.'",
+		});
+		expect(readLetter(1).detail).toBe("'It isn't much, but we grew it ourselves.'");
 	});
 
-	it("leaves suspicion out of the answers before it is known", () => {
+	it("says what each family's letters look like once every line of their kind has been told", () => {
 		expect.hasAssertions();
 
-		const details = getGameView(buildArrival()).moment!.choices.map(({ detail }) => detail);
+		const scenes = { "letter:guest": 4, "letter:hurried": 4, "letter:student": 4 };
+		const game = buildGame({ run: { unlocks: KNOWN, letters: LETTERS, visitorWait: 30 }, legacy: { scenes } });
+		const details = getStair(game).actions.map(({ detail }) => detail);
 
-		expect(details.join(" ")).not.toContain("uspicion");
+		expect(details).toStrictEqual([
+			"It came in through the window, tied to an arrow.",
+			"There is soot on the envelope, and a thumbprint in it.",
+			"It is on the back of a prayer, in very neat writing.",
+		]);
 	});
 
-	it("says that every blow lands on him when no room is left to break", () => {
+	it("offers a visitor only the present of their own family", () => {
 		expect.hasAssertions();
 
-		const rooms = { gatehouse: 3, barracks: 3, armoury: 3, treasury: 3, library: 3, greatHall: 3, kitchens: 3 };
-		const { detail } = getGameView(buildArrival({ rooms })).moment!.choices[1]!;
+		const unlocks = { ...KNOWN, "material:moonwort": 0, "material:paper": 0 };
+		const listPresents = (familyId: Visitor["familyId"]) =>
+			getGameView(buildGame({ run: { unlocks, visitor: { ...VISITOR, familyId } } }))
+				.panels.flatMap(({ actions }) => actions.map(({ id }) => id))
+				.filter((id) => GIFTS.some((gift) => id === `make:${gift.id}`));
 
-		expect(detail).toContain("There is nothing left to break, so every blow lands on you.");
+		expect(listPresents("varo")).toStrictEqual(["make:blade"]);
+		expect(listPresents("bell")).toStrictEqual(["make:tonic"]);
+		expect(listPresents("sanni")).toStrictEqual(["make:map"]);
 	});
 
-	it("says what a family keeps when nobody can get any closer this year", () => {
+	it("names only the help that is known and not yet given", () => {
 		expect.hasAssertions();
 
-		const { detail } = getGameView(buildArrival({ shed: 1e20 })).moment!.choices[2]!;
+		const unlocks = { stair: 0, barracks: 0 };
 
-		expect(detail).toContain("Nobody can get past 75% of the way to killing you this year");
+		expect(getStair(buildGame({ run: { lost: 1e10, unlocks, visitor: BELL } })).intro).toContain(
+			"To help Sister Number 41, give the soldiers the day off in the Barracks.",
+		);
+		expect(getStair(buildGame({ run: { lost: 1e10, unlocks, visitor: BELL, isResting: true } })).intro).toContain(
+			"There is nothing more to do for Sister Number 41",
+		);
 	});
 
-	it("shows one blade wanted and none left on the path", () => {
+	it("shows the letters as something waiting to be done, while there is paper for a reply", () => {
 		expect.hasAssertions();
 
-		const { panels } = getGameView(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR, stock: { blade: 3 } } }));
+		const run = { unlocks: KNOWN, letters: LETTERS, visitorWait: 30 };
 
-		expect(panels.find(({ id }) => id === "stair")!.actions[0]).toMatchObject({ id: "leave:blade", owned: 0, limit: 1 });
+		expect(getStair(buildGame({ run: { ...run, stock: { paper: 8 } } })).isIdle).toBe(true);
+		expect(getStair(buildGame({ run })).isIdle).toBe(false);
+	});
+
+	it("shows how close the visitor will get, and the most anyone can", () => {
+		expect.hasAssertions();
+
+		const { visitor } = getStair(buildGame({ run: { lost: 700_000, unlocks: KNOWN, visitor: VISITOR } }));
+
+		expect(visitor!.closeness).toBeCloseTo(0.2);
+		expect(visitor!.reach).toBeCloseTo(0.45);
 	});
 
 	it("shows the climber's activity at the share of the stair climbed", () => {
@@ -252,44 +333,17 @@ describe("getGameView", () => {
 
 		const game = buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, remaining: 50 } } });
 
-		expect(getGameView(game).panels.find(({ id }) => id === "stair")?.activity).toStrictEqual({ kind: "climb", intensity: 0.75 });
-	});
-});
-
-describe("advanceGame", () => {
-	it("opens the arrival when the visitor reaches the door", () => {
-		expect.hasAssertions();
-
-		const game = advanceGame(buildGame({ run: { unlocks: KNOWN, visitor: { ...VISITOR, remaining: 1 } } }), 1.5);
-
-		expect(getGameView(game).moment?.kind).toBe("arrival");
+		expect(getStair(game).activity).toStrictEqual({ kind: "climb", intensity: 0.75 });
 	});
 
-	it("holds the visitor still while a moment waits", () => {
+	it("returns a different visitor id after a fight and after a reset", () => {
 		expect.hasAssertions();
 
-		const game = buildGame({ run: { unlocks: KNOWN, visitor: VISITOR }, moments: [{ kind: "opening" }] });
-
-		expect(advanceGame(game, 10).run.visitor?.remaining).toBe(100);
-	});
-});
-
-const readVisitId = (game: Game) => getGameView(game).panels.find(({ visitor }) => visitor)?.visitor?.id;
-
-describe("getGameView", () => {
-	it("returns a different visitor id after a fight", () => {
-		expect.hasAssertions();
-
-		expect(readVisitId(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR, fights: 1 } }))).not.toBe(
-			readVisitId(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR, fights: 0 } })),
+		const run = { unlocks: KNOWN, visitor: VISITOR };
+		const ids = [buildGame({ run }), buildGame({ run: { ...run, fights: 1 } }), buildGame({ run, legacy: { resets: 1 } })].map(
+			(game) => getStair(game).visitor!.id,
 		);
-	});
 
-	it("returns a different visitor id after a reset", () => {
-		expect.hasAssertions();
-
-		expect(readVisitId(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR }, legacy: { resets: 1 } }))).not.toBe(
-			readVisitId(buildGame({ run: { unlocks: KNOWN, visitor: VISITOR }, legacy: { resets: 0 } })),
-		);
+		expect(new Set(ids).size).toBe(3);
 	});
 });

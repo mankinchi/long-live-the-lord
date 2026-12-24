@@ -23,5 +23,5 @@ export const CastleBackdrop = ({ place, activity }: CastleBackdropProps) => {
 	useEffect(() => castleRef.current?.focusOn(place), [place]);
 	useEffect(() => castleRef.current?.setActivity(activity));
 
-	return <canvas ref={canvasRef} className="absolute top-1/2 right-0 aspect-video w-[max(100%,100dvh*16/9)] max-w-none -translate-y-1/2" />;
+	return <canvas ref={canvasRef} className="absolute top-0 right-0 aspect-video w-[max(100%,100dvh*16/9)] max-w-none" />;
 };

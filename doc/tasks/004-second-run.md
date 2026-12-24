@@ -22,6 +22,8 @@ spoiler: true
 
 Content, engine and icons are written by one subagent so that nothing spoils the main chat. Its report, reviews and commits stay neutral. Never open a screenshot of the real game in the main session; use a stand-in game with placeholder text and icons.
 
-Known gap in the opening: players end up with more items than visitors can take; give the materials another use.
+Known weak spots in the opening, from playtests: the first minutes are mostly clicking, purchases thin out in the last minutes before the reset, and the start of the second run repeats the first.
+
+Before showing Tri a version, send new first-time players through `scripts/play.ts` (agents told never to read the code), then a fresh reviewer. Their notes go to a scratch file, never into the chat.
 
 The image PC session ("AI-generated photos tasks") can open an artifact in Chrome and report timings. Give it a separate test artifact with placeholder content, never Tri's game link, which holds a real save.
