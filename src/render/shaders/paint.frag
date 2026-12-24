@@ -36,6 +36,11 @@ void main() {
 	pooled *= (.8 + .4 * grain) * (.68 + .64 * turbulence);
 
 	vec3 line = mix(readInk(uv + wobble * .3), feather, .5) * (.9 + .2 * grain);
+	// dry ink skips the hollows of the paper
+	float hollow = valueNoise(p * .62 + 11.) * .5 + valueNoise(p * 1.35) * .5;
+	float load = max(line.r, max(line.g, line.b));
+	line *= smoothstep(hollow - .3, hollow + .1, load * .95 + .14);
+
 	vec3 total = pooled + (line + bleed * .1) * uInkAmount;
 
 	float mist = texture(uMist, uv).r * smoothstep(.2, .75, cloudNoise(p * vec2(.006, .014) + 3.) + .12);

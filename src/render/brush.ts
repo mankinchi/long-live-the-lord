@@ -68,12 +68,16 @@ export const drawStroke = (
 	path: Point[],
 	{ width, alpha, seed, dryness = 0.2, colour = INK, getPressure = pressAndLift }: StrokeOptions,
 ) => {
-	const samples = samplePath(path);
+	const tremble = 0.7 + Math.min(width, 14) * 0.16;
+	const samples = samplePath(path).map(({ point, normal, distance }): Sample => {
+		const drift = (getLayeredNoise(seed + 5, distance / 30) - 0.5) * 2 * tremble;
+		return { point: [point[0] + normal[0] * drift, point[1] + normal[1] * drift], normal, distance };
+	});
 	const total = samples.at(-1)?.distance ?? 0;
 	if (total === 0) return;
 
 	const halfWidths = samples.map(
-		({ distance }) => (width / 2) * getPressure(distance / total) * (0.78 + 0.44 * getNoise(seed, distance / 17)),
+		({ distance }) => (width / 2) * getPressure(distance / total) * (0.5 + getLayeredNoise(seed, distance / 15)),
 	);
 
 	const hasBristles = width >= 4;
@@ -88,24 +92,24 @@ export const drawStroke = (
 
 	context.save();
 	tracePolygon(context, [...left, ...right.toReversed()]);
-	context.fillStyle = getColour(colour, hasBristles ? alpha * (1 - dryness) * 0.6 : alpha);
+	context.fillStyle = getColour(colour, hasBristles ? alpha * (1 - dryness) ** 1.6 * 0.75 : alpha);
 	context.fill();
 
 	if (hasBristles) {
 		const random = createRandom(seed);
-		const bristles = Math.ceil(width * 0.95);
+		const bristles = Math.ceil(width * 0.8);
 		context.lineCap = "round";
 
 		for (let bristle = 0; bristle < bristles; bristle++) {
 			const offset = ((bristle + random()) / bristles) * 2 - 1;
 			const inkLoad = 1.15 - dryness * (0.35 + random() * 0.95);
-			context.strokeStyle = getColour(colour, alpha * (0.35 + random() * 0.5));
-			context.lineWidth = 0.8 + random() * 1.1;
+			context.strokeStyle = getColour(colour, alpha * (0.3 + random() * 0.7));
+			context.lineWidth = 0.6 + random() ** 2 * 2.6;
 			context.beginPath();
 			let isDown = false;
 
 			for (const [index, sample] of samples.entries()) {
-				const skip = getNoise(seed + bristle * 31, sample.distance / 34) * dryness * 0.8;
+				const skip = getNoise(seed + bristle * 31, sample.distance / 26) * dryness * 1.15;
 				if (sample.distance / total + skip > inkLoad) {
 					isDown = false;
 					continue;

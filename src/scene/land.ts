@@ -106,7 +106,7 @@ export const drawCrag = (plane: Plane, { crest, bottom, tone, seed, lean, ribGap
 			const to = rib[index + 1]!;
 			if (random() < 0.86) {
 				drawStroke(plane.ink, createCurve(from, [(from[0] + to[0]) / 2 + (random() - 0.5) * 9, (from[1] + to[1]) / 2], to, 8), {
-					width: (isMajor ? 5 : 3) + random() * 4,
+					width: (isMajor ? 7 : 4) + random() * 6,
 					alpha: 0.82 * weight,
 					seed: ribSeed + index,
 					dryness: 0.5,
@@ -128,10 +128,10 @@ export const drawCrag = (plane: Plane, { crest, bottom, tone, seed, lean, ribGap
 						8,
 					),
 					{
-						width: 5 + random() * 13,
-						alpha: (0.5 - (across / shadowWidth) * 0.28) * weight,
+						width: 9 + random() * (isMajor ? 34 : 18),
+						alpha: (0.88 - (across / shadowWidth) * 0.4) * weight,
 						seed: ribSeed + index * 50 + sweep,
-						dryness: 0.75 + random() * 0.25,
+						dryness: 0.62 + random() * 0.33,
 						getPressure: swellAndTaper,
 					},
 				);
@@ -167,68 +167,86 @@ export const drawCrag = (plane: Plane, { crest, bottom, tone, seed, lean, ribGap
 
 export const drawPine = (plane: Plane, foot: Point, height: number, lean: number, tone: number, seed: number) => {
 	const random = createRandom(seed);
-	const top: Point = [foot[0] + lean * height, foot[1] - height];
-	const trunk = createCurve(foot, [foot[0] - lean * height * 0.45, foot[1] - height * 0.55], top, 26);
+	const getPoint = (across: number, up: number): Point => [foot[0] + across * height, foot[1] - up * height];
+	const trunk: Point[] = [
+		getPoint(0, -0.03),
+		getPoint(-0.05, 0.16),
+		getPoint(0.03, 0.34),
+		getPoint(-0.03 + lean * 0.3, 0.52),
+		getPoint(0.09 + lean * 0.5, 0.7),
+		getPoint(0.05 + lean * 0.8, 0.85),
+		getPoint(0.12 + lean, 0.97),
+	];
 	drawStroke(plane.ink, trunk, {
-		width: height * 0.085,
-		alpha: 0.92 * tone,
+		width: height * 0.12,
+		alpha: 0.95 * tone,
 		seed,
-		dryness: 0.45,
-		getPressure: (amount) => 1.1 - amount * 0.75,
+		dryness: 0.62,
+		getPressure: (amount) => 1.15 - amount * 0.85,
 	});
+	drawStroke(
+		plane.ink,
+		trunk.map(([x, y]): Point => [x + height * 0.02, y]),
+		{
+			width: height * 0.045,
+			alpha: tone,
+			seed: seed + 1,
+			dryness: 0.35,
+			getPressure: (amount) => 1.1 - amount * 0.8,
+		},
+	);
 
-	const drawPad = ([x, y]: Point, width: number) => {
-		const tufts = Math.ceil(width / 5);
-		drawWash(
-			plane,
-			[
-				[x - width / 2, y + 3],
-				[x - width * 0.2, y - width * 0.13],
-				[x + width * 0.25, y - width * 0.11],
-				[x + width / 2, y + 2],
-				[x, y + width * 0.09],
-			],
-			{ alpha: 0.55 * tone, wetness: 0.3, seed: Math.round(seed + x), roughness: 4 },
-		);
+	const drawFoliage = ([x, y]: Point, width: number) => {
+		const blots = 4 + Math.round(random() * 3);
+		for (let blot = 0; blot < blots; blot++) {
+			const across = (random() - 0.5) * width * 0.8;
+			const blotWidth = width * (0.28 + random() * 0.32);
+			const center: Point = [x + across, y - random() * width * 0.16 + Math.abs(across) * 0.16];
+			drawWash(
+				plane,
+				Array.from({ length: 9 }, (_, step): Point => {
+					const turn = (step / 9) * Math.PI * 2;
+					const reach = 0.65 + random() * 0.5;
+					return [center[0] + Math.cos(turn) * blotWidth * 0.5 * reach, center[1] + Math.sin(turn) * blotWidth * 0.23 * reach];
+				}),
+				{ alpha: (0.4 + random() * 0.3) * tone, wetness: 0.55, seed: Math.round(seed + blot * 19 + x), roughness: 5 },
+			);
 
-		for (let tuft = 0; tuft < tufts; tuft++) {
-			const across = (tuft + random()) / tufts - 0.5;
-			const centerX = x + across * width;
-			const centerY = y - (0.25 - across * across) * width * 0.4 + random() * 7;
-			for (let needle = 0; needle < 8; needle++) {
-				const angle = -Math.PI * (0.08 + (needle + random() * 0.6) * 0.115);
-				const length = 7 + random() * 8 + height * 0.012;
-				drawStroke(
-					plane.ink,
-					[
-						[centerX, centerY],
-						[centerX + Math.cos(angle) * length, centerY + Math.sin(angle) * length],
-					],
-					{ width: 1.5, alpha: 0.75 * tone, seed: seed + tuft * 9 + needle },
-				);
+			for (let flick = 0; flick < 13; flick++) {
+				const spread = (flick + random()) / 13 - 0.5;
+				const root: Point = [center[0] + spread * blotWidth, center[1] + (random() - 0.35) * blotWidth * 0.16];
+				const angle = -Math.PI / 2 + spread * 2.2 + (random() - 0.5) * 0.7;
+				const length = height * 0.02 + 5 + random() * 11;
+				drawStroke(plane.ink, [root, [root[0] + Math.cos(angle) * length, root[1] + Math.sin(angle) * length * 0.8]], {
+					width: 1.6 + random() * 2.2,
+					alpha: (0.55 + random() * 0.45) * tone,
+					seed: Math.round(seed + x + blot * 41 + flick),
+				});
 			}
 		}
 	};
 
-	for (const [at, side, reach] of [
-		[0.42, 1, 0.42],
-		[0.55, -1, 0.5],
-		[0.7, 1, 0.38],
-		[0.82, -1, 0.3],
+	for (const [joint, side, reach, rise] of [
+		[2, 1, 0.5, 0.02],
+		[3, -1, 0.44, 0.09],
+		[4, 1, 0.36, 0.05],
+		[5, -1, 0.22, 0.03],
 	] as const) {
-		const from = trunk[Math.round(at * (trunk.length - 1))]!;
+		const from = trunk[joint]!;
 		const length = height * reach * (0.85 + random() * 0.3);
-		const tip: Point = [from[0] + side * length, from[1] - length * (0.05 + random() * 0.16)];
-		drawStroke(plane.ink, createCurve(from, [from[0] + side * length * 0.45, from[1] - length * 0.3], tip, 12), {
-			width: height * 0.032,
-			alpha: 0.9 * tone,
-			seed: seed + at * 100,
-			dryness: 0.4,
+		const elbow: Point = [from[0] + side * length * 0.42, from[1] - length * (0.12 + rise)];
+		const tip: Point = [from[0] + side * length, from[1] - length * rise + random() * 8];
+		drawStroke(plane.ink, [from, elbow, tip], {
+			width: height * 0.045,
+			alpha: 0.95 * tone,
+			seed: seed + joint * 10,
+			dryness: 0.5,
+			getPressure: (amount) => 1.1 - amount * 0.75,
 		});
-		drawPad(tip, length * (0.85 + random() * 0.35));
-		drawPad([from[0] + side * length * 0.45, from[1] - length * 0.24], length * 0.5);
+		drawFoliage([tip[0], tip[1] - 4], length * (0.55 + random() * 0.3));
+		drawFoliage([elbow[0], elbow[1] - 6], length * (0.32 + random() * 0.2));
 	}
-	drawPad(top, height * 0.42);
+	drawFoliage(trunk.at(-1)!, height * 0.32);
 };
 
 export const drawStair = (plane: Plane, path: Point[], width: { near: number; far: number }, tone: number, seed: number) => {
@@ -246,23 +264,18 @@ export const drawStair = (plane: Plane, path: Point[], width: { near: number; fa
 		roughness: 2,
 	});
 
-	for (let index = 0; index < steps; index++) {
-		if (random() < 0.12) continue;
-		const amount = index / steps;
-		drawStroke(
-			plane.ink,
-			[
-				[left[index]![0] + random() * 4, left[index]![1]],
-				[right[index]![0] - random() * 5, right[index]![1]],
-			],
-			{
-				width: 2.8 - amount * 1.5,
-				alpha: (0.45 + random() * 0.35) * tone,
-				seed: seed + index,
-				dryness: 0.5,
-				getPressure: () => 1,
-			},
-		);
+	for (let index = 0; index < steps; index += 2) {
+		if (random() < 0.1) continue;
+		const size = 1 - (index / steps) * 0.6;
+		const start = lerpPoint(left[index]!, right[index]!, random() * 0.2);
+		const end = lerpPoint(left[index]!, right[index]!, 0.72 + random() * 0.26);
+		drawStroke(plane.ink, [start, [end[0], end[1] + (random() - 0.5) * 4]], {
+			width: (5 + random() * 5) * size,
+			alpha: (0.7 + random() * 0.3) * tone,
+			seed: seed + index,
+			dryness: 0.4 + random() * 0.3,
+			getPressure: (amount) => 1.05 - amount * 0.35,
+		});
 	}
 	for (const [edge, weight] of [
 		[left, 3],
@@ -297,5 +310,22 @@ export const drawSky = (plane: Plane) => {
 			drawSoftPatch(plane.wash, { at, radius, strength: 0.085 }, { colour: [70, 76, 84], angle, plateau: 0.72, plateauStrength: 0.85 });
 			drawSoftPatch(plane.wetness, { at, radius, strength: 0.5 }, { angle, plateau: 0.72, plateauStrength: 0.85 });
 		}
+	}
+};
+
+export const drawSplatter = (plane: Plane, [x, y]: Point, reach: number, seed: number) => {
+	const random = createRandom(seed);
+
+	for (let drop = 0; drop < 26; drop++) {
+		const angle = random() * Math.PI * 2;
+		const distance = reach * random() ** 0.7;
+		const size = 1.2 + random() ** 4 * 8;
+		drawDab(plane.ink, [x + Math.cos(angle) * distance, y + Math.sin(angle) * distance * 0.6], {
+			width: size * (1 + random() * 0.8),
+			height: size,
+			angle,
+			alpha: 0.45 + random() * 0.5,
+			seed: seed + drop,
+		});
 	}
 };

@@ -42,32 +42,30 @@ const drawRoof = (plane: Plane, { left, base, width, side, wall, roof, tone, see
 	coverPaper(plane, front);
 	coverPaper(plane, flank);
 
-	drawWash(plane, front, { alpha: 0.66 * tone, wetness: 0.16, seed, roughness: 1.4 });
+	drawWash(plane, front, { alpha: 0.5 * tone, wetness: 0.22, seed, roughness: 3 });
 	drawWash(plane, front, {
-		alpha: 0.62 * tone,
-		wetness: 0.16,
+		alpha: 0.84 * tone,
+		wetness: 0.22,
 		seed: seed + 1,
-		roughness: 1.6,
-		fade: { from: [left + width * 0.75, eave], to: [left + width * 0.2, eave - roof * 1.1] },
+		roughness: 4,
+		fade: { from: [left + width * 0.8, eave], to: [left + width * 0.25, eave - roof] },
 	});
-	drawWash(plane, flank, { alpha: 0.86 * tone, wetness: 0.12, seed: seed + 2, roughness: 1.4 });
+	drawWash(plane, flank, { alpha: 0.78 * tone, wetness: 0.18, seed: seed + 2, roughness: 3 });
 
-	const courses = Math.round(width / 9);
-	for (let course = 1; course < courses; course++) {
-		if (random() < 0.2) continue;
-		const across = (course + (random() - 0.5) * 0.7) / courses;
+	const sweeps = Math.round(8 + width / 26);
+	for (let sweep = 0; sweep < sweeps; sweep++) {
+		const across = (sweep + 0.5 + (random() - 0.5) * 0.9) / sweeps;
 		const top = lerpPoint(ridgeLeft, ridgeRight, across);
 		const bottom = frontEave[Math.round(across * (frontEave.length - 1))]!;
-		const start = random() * 0.4;
-		drawStroke(
-			plane.ink,
-			createCurve(lerpPoint(top, bottom, start), [lerpPoint(top, bottom, 0.6)[0], lerpPoint(top, bottom, 0.68)[1]], bottom, 6),
-			{
-				width: 1.2 + random() * 1.5,
-				alpha: (0.3 + random() * 0.45) * tone,
-				seed: seed + course * 3,
-			},
-		);
+		const from = lerpPoint(top, bottom, random() * 0.22);
+		const to = lerpPoint(top, bottom, 0.86 + random() * 0.2);
+		drawStroke(plane.ink, createCurve(from, [lerpPoint(from, to, 0.55)[0], lerpPoint(from, to, 0.68)[1]], to, 6), {
+			width: (width / sweeps) * (0.7 + random() * 0.75),
+			alpha: (0.7 + random() * 0.3) * tone,
+			seed: seed + sweep * 7,
+			dryness: 0.35 + random() * 0.5,
+			getPressure: (amount) => 0.8 + amount * 0.35,
+		});
 	}
 
 	const drawEdge = (path: Point[], weight: number, offset: number) =>
@@ -75,10 +73,10 @@ const drawRoof = (plane: Plane, { left, base, width, side, wall, roof, tone, see
 			width: weight,
 			alpha: 0.95 * tone,
 			seed: seed + offset,
-			dryness: 0.35,
-			getPressure: () => 1,
+			dryness: 0.6,
+			getPressure: (amount) => 1.15 - Math.sin(amount * Math.PI) * 0.45,
 		});
-	const weight = 2.6 + roof * 0.05;
+	const weight = 3.6 + roof * 0.07;
 	drawEdge(ridge, weight * 1.5, 50);
 	drawEdge(leftHip, weight * 0.8, 51);
 	drawEdge(rightHip, weight, 52);
@@ -170,7 +168,7 @@ const drawWalls = (plane: Plane, { left, base, width, side, wall, tone, seed, ha
 			[middle + opening / 2 - 1, bottom],
 			[middle - opening / 2, bottom - 1],
 		]);
-		plane.ink.fillStyle = getColour(INK, (0.55 + random() * 0.35) * tone);
+		plane.ink.fillStyle = getColour(INK, (0.72 + random() * 0.25) * tone);
 		plane.ink.fill();
 	}
 

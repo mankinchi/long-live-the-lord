@@ -1,7 +1,7 @@
 import { type Point, VERMILION, createCurve, drawDab, drawStroke } from "#/render/brush.ts";
 import { type SoftPatch, type Sheet, addPlane, createSheet, drawSoftPatch, drawWash } from "#/render/sheet.ts";
 import { drawRampart, drawTower } from "#/scene/building.ts";
-import { drawCrag, drawFarRidge, drawPine, drawSky, drawStair } from "#/scene/land.ts";
+import { drawCrag, drawFarRidge, drawPine, drawSky, drawSplatter, drawStair } from "#/scene/land.ts";
 
 export const BANNER = { x: 822, y: 338, width: 32, height: 158 };
 
@@ -11,8 +11,8 @@ const paintBanner = (sheet: Sheet) =>
 		drawStroke(
 			plane.ink,
 			[
-				[x - 3, y + height * 1.42],
-				[x - 2, y - 26],
+				[x - 6, y + height * 1.42],
+				[x - 5, y - 26],
 			],
 			{ width: 4.4, alpha: 0.95, seed: 900, getPressure: () => 1 },
 		);
@@ -241,6 +241,11 @@ export const paintCastle = (scale: number): Sheet => {
 		}
 		drawDab(plane.ink, [566, 791], { width: 11, height: 25, angle: 0.08, alpha: 0.95, seed: 2300 });
 		drawDab(plane.ink, [566, 774], { width: 8, height: 8, angle: 0, alpha: 0.95, seed: 2301 });
+	});
+
+	addPlane(sheet, [], (plane) => {
+		drawSplatter(plane, [250, 800], 120, 2400);
+		drawSplatter(plane, [1546, 640], 90, 2450);
 	});
 
 	drawSoftPatch(sheet.mist, { at: [760, 850], radius: [560, 120], strength: 0.9 });

@@ -12,7 +12,7 @@ void main() {
 	vec2 p = toSheet(gl_FragCoord.xy);
 
 	vec2 fromPole = (p - uBanner.xy) / uBanner.zw;
-	float cloth = smoothstep(0., .2, fromPole.x) * (1. - smoothstep(1.1, 1.4, fromPole.x))
+	float cloth = smoothstep(.08, .28, fromPole.x) * (1. - smoothstep(1.1, 1.4, fromPole.x))
 		* smoothstep(0., .5, fromPole.y) * (1. - smoothstep(1.02, 1.25, fromPole.y));
 	float sway = sin(uTime * 1.3 - fromPole.y * 4.) * .7 + sin(uTime * .61) * .6;
 	vec2 at = uv + vec2(sway * cloth * fromPole.y * 4., 0.) / SHEET;
