@@ -6,9 +6,12 @@
 - Brushwork is rough: unsteady lines, dry streaks with paper showing through, broken edges.
 - Only the cloth of a banner sways; its pole stays still.
 - Scenes are painted by our own WebGL2 shaders and canvas brushwork, once at load. Only small parts move after that.
+- The UI uses the same ink style: brushed frames, lines, meters and lettering on paper, drawn with the same brush code as the scenes.
+- Fights and ascension get an in-game ink animation if time allows. They must work without it.
 - ComfyUI on Tri's Main PC may make reference images (`image-generation` skill in `/home/node/work`).
 
 ## Decisions
 
+- **This look (2026-12-24).** Tri approved the rough castle scene and wants it across the whole game.
 - **Own shader code.** The `ink-wash-painting` skill has no licence. Learn its techniques; copy none of its files into this repo.
 - **No PixiJS.** The ink shaders replace it.

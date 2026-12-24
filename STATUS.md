@@ -1,8 +1,9 @@
 # 🏯 Status
 
-**Now:** the castle scene has rougher brushwork and is waiting for Tri's verdict.
+**Now:** building the first playable piece of the game.
 
-- Preview: https://claude.ai/artifact/Uxu19KKiQMRhVSiH1RGijC (private to Tri)
-- Waiting on Tri: is the rougher look right?
-- Waiting on Main PC: four style reference images.
-- No game systems until Tri approves the look.
+- ✅ The look is approved: https://claude.ai/artifact/Uxu19KKiQMRhVSiH1RGijC
+- 🔨 Designing every system and building the rules engine, with simulated players checking the length.
+- 🔨 Building the castle screen in the same ink style, with saving in the browser.
+- 💡 If time allows: ink animations for fights and ascension.
+- Waiting on Main PC: four style reference images (not blocking).
